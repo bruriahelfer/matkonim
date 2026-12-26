@@ -47,6 +47,8 @@ button{border-radius:4px}input,textarea{border-radius:4px}
 @media(max-width:520px){#tiles{grid-template-columns:1fr 1fr}#tiles b{font-size:1.2rem}}
 .card{border:0;border-radius:6px}.card h3{font-size:1.4rem}.tip{border-color:var(--pom)}
 h1,h2,h3,#tiles b{font-family:Assistant,Arial,sans-serif!important}
+.xw{position:sticky;top:0;height:0;z-index:2;text-align:left}.xw button{width:44px;height:44px;padding:0;margin:8px;border-radius:50%;font-size:20px;line-height:1;background:var(--card);box-shadow:0 2px 8px #0006}
+.xw #f{float:right;font-size:26px;color:#c8102e}
 </style>
 </head>
 <body>
@@ -74,18 +76,18 @@ function render(){
  $('cats').innerHTML=['הכל','נבחרים',...(cat==='הכל'?[]:C)].map(c=>`<button aria-pressed="${c===cat}">${c}</button>`).join('');
  const q=$('q').value.trim();
  const list=all().filter(r=>(cat==='הכל'||(cat==='נבחרים'?favs.includes(r.key):r.cats?.includes(cat)))&&(r.title+' '+r.ings).includes(q));
- $('grid').innerHTML=list.map(r=>`<button class="card" data-k="${esc(r.key)}">${cover(r)}<div class="t"><h3>${favs.includes(r.key)?'★ ':''}${esc(r.title)}</h3><small>${esc(cooks[r.owner])}, ${date(r.created)}</small></div></button>`).join('');
+ $('grid').innerHTML=list.map(r=>`<button class="card" data-k="${esc(r.key)}">${cover(r)}<div class="t"><h3>${favs.includes(r.key)?'♥ ':''}${esc(r.title)}</h3><small>${esc(cooks[r.owner])}, ${date(r.created)}</small></div></button>`).join('');
  $('tiles').innerHTML=cat==='הכל'&&!q?C.map(c=>`<button data-c="${c}"><img alt="" src="${pic(c)}"><b>${c}</b></button>`).join(''):'';
- $('msg').textContent=list.length?'':q?'לא נמצאו מתכונים לחיפוש הזה.':cat==='נבחרים'?'עוד אין נבחרים. פותחים מתכון ולוחצים על הכוכב.':'אין כאן עדיין מתכונים. זה הזמן להוסיף את הראשון.';
+ $('msg').textContent=list.length?'':q?'לא נמצאו מתכונים לחיפוש הזה.':cat==='נבחרים'?'עוד אין נבחרים. פותחים מתכון ולוחצים על הלב.':'אין כאן עדיין מתכונים. זה הזמן להוסיף את הראשון.';
 }
 const dlg=$('dlg');
 const mem=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage[k]||'[]');localStorage[k]=JSON.stringify(v)}catch{return []}};
 function show(r){
  const done=mem('c'+r.key),fav=favs.includes(r.key);
- dlg.innerHTML=`${cover(r)}<h2>${esc(r.title)}</h2><div class="mute">הועלה ב-${date(r.created)} על ידי ${esc(cooks[r.owner])}${r.source?`<br>מקור: ${esc(r.source)}`:''}${r.time?`<br>זמן הכנה: ${esc(r.time)}`:''}<br>${esc(r.cats?.join(', '))}</div>
+ dlg.innerHTML=`<div class="xw"><button id="x" aria-label="סגירה">✕</button>${uid?`<button id="f" aria-pressed="${fav}" aria-label="${fav?'הסרה מהנבחרים':'הוספה לנבחרים'}">${fav?'♥':'♡'}</button>`:''}</div>${cover(r)}<h2>${esc(r.title)}</h2><div class="mute">הועלה ב-${date(r.created)} על ידי ${esc(cooks[r.owner])}${r.source?`<br>מקור: ${esc(r.source)}`:''}${r.time?`<br>זמן הכנה: ${esc(r.time)}`:''}<br>${esc(r.cats?.join(', '))}</div>
  <h3>מצרכים</h3><div class="ing">${r.ings.split('\n').filter(x=>x.trim()).map((x,i)=>x.trim().endsWith(':')?`<h4>${esc(x)}</h4>`:`<label><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div>
  <h3>אופן ההכנה</h3><div class="pre">${esc(r.steps)}</div>${r.tips?`<h3>טיפים</h3><div class="pre tip">${esc(r.tips)}</div>`:''}
- <div class="row"><button class="main" id="x">סגירה</button>${uid?`<button id="f">${fav?'★ הסרה מהנבחרים':'☆ הוספה לנבחרים'}</button>`:''}<button id="clr">ניקוי הסימונים</button>${r.owner===uid?'<button id="ed">עריכה</button><button id="del">מחיקה</button>':''}</div><p id="err" role="alert"></p>`;
+ <div class="row"><button id="clr">ניקוי הסימונים</button>${r.owner===uid?'<button id="ed">עריכה</button><button id="del">מחיקה</button>':''}</div><p id="err" role="alert"></p>`;
  dlg.onchange=()=>mem('c'+r.key,[...dlg.querySelectorAll('[data-i]:checked')].map(e=>+e.dataset.i));
  $('x').onclick=()=>dlg.close();
  $('clr').onclick=()=>{mem('c'+r.key,[]);show(r)};
