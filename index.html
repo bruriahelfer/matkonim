@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ספר המתכונים שלנו</title>
+<meta name="claude:search" content="ספר מתכונים משותף בעברית. מוסיפים מתכונים עם תמונה, מצרכים לסימון, הוראות הכנה וטיפים, מסננים לפי קטגוריה ושומרים נבחרים.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#7a2e22"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#faf8f5;--card:#fff;--ink:#26211d;--mute:#6f665e;--pom:#7a2e22;--on:#fff;--honey:#f4b93e;--line:#e4ddd4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#191614;--card:#24201d;--ink:#f2ede7;--mute:#b3a89d;--pom:#e29a85;--on:#2a0713;--line:#40382f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#191614;--card:#24201d;--ink:#f2ede7;--mute:#b3a89d;--pom:#e29a85;--on:#2a0713;--line:#40382f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Assistant,Arial,sans-serif}
+main,header{max-width:1000px;margin:auto;padding:16px}
+h1,h2,h3{font-family:'Frank Ruhl Libre',serif;font-weight:400;margin:.3em 0}h1{font-size:2.3rem;color:var(--pom)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:24px;padding:7px 16px}
+.main{background:var(--pom);color:var(--on);border-color:var(--pom);font-weight:700}
+input,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#cats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#cats button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{padding:0;border-radius:18px;overflow:hidden;text-align:start;display:flex;flex-direction:column}
+.cover{aspect-ratio:4/3;width:100%;object-fit:cover;display:grid;place-items:center;font-size:72px;background:radial-gradient(circle at 30% 25%,#ffe3a3,#f29a76 55%,#b9385f)}
+.card div.t{padding:10px 14px}.card small,.mute{color:var(--mute)}.card h3{font-size:1.25rem}
+dialog{width:min(640px,94vw);max-height:92%;border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding:18px}
+dialog::backdrop{background:#000a}dialog .cover{border-radius:14px}
+label{display:block;margin:12px 0 4px;font-weight:700}
+.ing label{display:flex;gap:10px;font-weight:400;margin:6px 0}.ing input{width:20px;accent-color:var(--pom)}.ing input:checked+span{text-decoration:line-through;color:var(--mute)}
+.pre{white-space:pre-wrap}.tip{background:var(--card);border-inline-start:5px solid var(--honey);padding:10px 14px;border-radius:8px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px}.checks label{font-weight:400;margin:0}.checks input{width:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.hero{border-radius:24px;padding:28px 22px;background:linear-gradient(120deg,#7d1538,#c2416b 55%,#f0a04b);color:#fff;margin-bottom:14px}.hero h1{color:#fff;font-size:clamp(2.2rem,7vw,3.6rem);margin:0}.hero div{font-size:2rem;letter-spacing:8px}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:22px}#tiles .cover{aspect-ratio:1;font-size:64px}#tiles b{display:block;padding:8px;font:1.15rem 'Frank Ruhl Libre',serif;text-align:center}
+
+body{font-weight:400}h1,h2,h3{font-family:'Frank Ruhl Libre',serif;font-weight:700}
+button{border-radius:4px}input,textarea{border-radius:4px}
+.hero{height:clamp(220px,36vw,360px);border-radius:6px;background:linear-gradient(0deg,#140c06d9,#140c0626 75%),url(img/hero.jpg) center/cover;display:flex;align-items:flex-end;padding:28px;margin-bottom:16px}
+.hero h1{color:#fff;font-size:clamp(2.2rem,6vw,3.8rem);margin:0;line-height:1.1}
+#cats button{border:0;background:none;border-bottom:2px solid transparent;border-radius:0;padding:6px 4px}
+#cats button[aria-pressed=true]{background:none;color:var(--pom);border-bottom-color:var(--pom);font-weight:700}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:26px}
+#tiles button{position:relative;padding:0;border:0;border-radius:6px;overflow:hidden;background:#000}
+#tiles img{display:block;width:100%;aspect-ratio:9/7;object-fit:cover}
+#tiles b{position:absolute;inset:auto 0 0;padding:36px 14px 10px;text-align:start;color:#fff;font:700 1.5rem 'Frank Ruhl Libre',serif;background:linear-gradient(transparent,#000c)}
+@media(max-width:520px){#tiles{grid-template-columns:1fr 1fr}#tiles b{font-size:1.2rem}}
+.card{border:0;border-radius:6px}.card h3{font-size:1.4rem}.tip{border-color:var(--pom)}
+h1,h2,h3,#tiles b{font-family:Assistant,Arial,sans-serif!important}
+</style>
+</head>
+<body>
+<header>
+<div class="hero"><h1>ספר המתכונים שלנו</h1></div>
+<div class="row" style="margin:0 0 8px"><button class="main" id="add" hidden>הוספת מתכון</button><button id="imp" hidden>העלאת תמונות</button><button id="out" onclick="logout()">יציאה</button></div>
+<div class="top"><span class="mute" id="who">מתחבר…</span></div>
+<input id="q" type="search" placeholder="חיפוש לפי שם או מצרך" aria-label="חיפוש">
+<nav id="cats"></nav>
+</header>
+<main><div id="tiles"></div><div id="grid"></div><p id="msg" class="mute">טוען מתכונים…</p></main>
+<dialog id="dlg"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="sb.js"></script>
+<script>
+const C=['עוגות','עוגיות','מנות אחרונות','סלטים','מנות עיקריות','דגים','מרקים','פשטידות','תוספות','כל מיני','פסח'];
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let db,assets,uid,name='',cat='הכל',favs=[],owner=false,byCook={},cooks={},subs={};
+const all=()=>Object.values(byCook).flat().sort((a,b)=>b.created-a.created);
+const pic=c=>`img/c${C.indexOf(c)<0?9:C.indexOf(c)}.jpg`;
+const cover=r=>`<img class="cover" alt="" src="${r.img?.startsWith('https://')?esc(r.img):pic(r.cats?.[0])}">`;
+const date=t=>new Date(t).toLocaleDateString('he-IL');
+function render(){
+ $('cats').innerHTML=['הכל','נבחרים',...(cat==='הכל'?[]:C)].map(c=>`<button aria-pressed="${c===cat}">${c}</button>`).join('');
+ const q=$('q').value.trim();
+ const list=all().filter(r=>(cat==='הכל'||(cat==='נבחרים'?favs.includes(r.key):r.cats?.includes(cat)))&&(r.title+' '+r.ings).includes(q));
+ $('grid').innerHTML=list.map(r=>`<button class="card" data-k="${esc(r.key)}">${cover(r)}<div class="t"><h3>${favs.includes(r.key)?'★ ':''}${esc(r.title)}</h3><small>${esc(cooks[r.owner])}, ${date(r.created)}</small></div></button>`).join('');
+ $('tiles').innerHTML=cat==='הכל'&&!q?C.map(c=>`<button data-c="${c}"><img alt="" src="${pic(c)}"><b>${c}</b></button>`).join(''):'';
+ $('msg').textContent=list.length?'':q?'לא נמצאו מתכונים לחיפוש הזה.':cat==='נבחרים'?'עוד אין נבחרים. פותחים מתכון ולוחצים על הכוכב.':'אין כאן עדיין מתכונים. זה הזמן להוסיף את הראשון.';
+}
+const dlg=$('dlg');
+const mem=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage[k]||'[]');localStorage[k]=JSON.stringify(v)}catch{return []}};
+function show(r){
+ const done=mem('c'+r.key),fav=favs.includes(r.key);
+ dlg.innerHTML=`${cover(r)}<h2>${esc(r.title)}</h2><div class="mute">הועלה ב-${date(r.created)} על ידי ${esc(cooks[r.owner])}${r.source?`<br>מקור: ${esc(r.source)}`:''}${r.time?`<br>זמן הכנה: ${esc(r.time)}`:''}<br>${esc(r.cats?.join(', '))}</div>
+ <h3>מצרכים</h3><div class="ing">${r.ings.split('\n').filter(x=>x.trim()).map((x,i)=>x.trim().endsWith(':')?`<h4>${esc(x)}</h4>`:`<label><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div>
+ <h3>אופן ההכנה</h3><div class="pre">${esc(r.steps)}</div>${r.tips?`<h3>טיפים</h3><div class="pre tip">${esc(r.tips)}</div>`:''}
+ <div class="row"><button class="main" id="x">סגירה</button>${uid?`<button id="f">${fav?'★ הסרה מהנבחרים':'☆ הוספה לנבחרים'}</button>`:''}<button id="clr">ניקוי הסימונים</button>${r.owner===uid?'<button id="ed">עריכה</button><button id="del">מחיקה</button>':''}</div><p id="err" role="alert"></p>`;
+ dlg.onchange=()=>mem('c'+r.key,[...dlg.querySelectorAll('[data-i]:checked')].map(e=>+e.dataset.i));
+ $('x').onclick=()=>dlg.close();
+ $('clr').onclick=()=>{mem('c'+r.key,[]);show(r)};
+ if($('f'))$('f').onclick=async()=>{const n=fav?favs.filter(k=>k!==r.key):[...favs,r.key];try{await db.doc(`data/users/${uid}/favs`).set({list:n});favs=n;render();show(r)}catch{$('err').textContent='השמירה נכשלה, נסו שוב.'}};
+ if($('ed'))$('ed').onclick=()=>edit(r);
+ if($('del'))$('del').onclick=async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='לחצו שוב למחיקה סופית';return}try{await db.doc(`cooks/${uid}/recipes/${r.id}`).delete();dlg.close()}catch{$('err').textContent='המחיקה נכשלה, נסו שוב.'}};
+ if(!dlg.open)dlg.showModal();
+}
+function shrink(file){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1200/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.82)};i.onerror=no;i.src=URL.createObjectURL(file)})}
+function edit(r={}){
+ const f=(id,l,v,area,req)=>`<label for="${id}">${l}</label>${area?`<textarea id="${id}" rows="${area}">${esc(v)}</textarea>`:`<input id="${id}" value="${esc(v)}">`}`;
+ dlg.onchange=null;
+ dlg.innerHTML=`<h2>${r.id?'עריכת מתכון':'מתכון חדש'}</h2>${f('t','שם המתכון',r.title)}<label>קטגוריות (אפשר כמה)</label><div class="checks">${C.map(c=>`<label><input type="checkbox" value="${c}" ${r.cats?.includes(c)?'checked':''}> ${c}</label>`).join('')}</div>${f('s','מקור המתכון (לא חובה)',r.source)}${f('tm','זמן הכנה (לא חובה)',r.time)}${f('in','מצרכים, כל אחד בשורה נפרדת',r.ings,6)}${f('st','אופן ההכנה',r.steps,6)}${f('tp','טיפים',r.tips,3)}
+ ${assets?'<label for="ph">תמונה</label><input id="ph" type="file" accept="image/*">':'<p class="mute">העלאת תמונות אינה זמינה בחשבון או בתצוגה הזו.</p>'}
+ <div class="row"><button class="main" id="ok">שמירת המתכון</button><button id="no">ביטול</button></div><p id="err" role="alert"></p>`;
+ $('no').onclick=()=>dlg.close();
+ $('ok').onclick=async()=>{
+  const cats=[...dlg.querySelectorAll('.checks :checked')].map(e=>e.value),v=id=>$(id).value.trim();
+  if(!v('t')||!v('in')||!v('st')||!cats.length){$('err').textContent='צריך שם, קטגוריה, מצרכים ואופן הכנה.';return}
+  $('ok').disabled=true;$('err').textContent='שומר…';
+  try{
+   let img=r.img||'';const file=$('ph')?.files[0];
+   if(file)img=(await assets.upload(await shrink(file))).id;
+   const id=r.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+   await db.doc(`cooks/${uid}/recipes/${id}`).set({title:v('t'),cats,source:v('s'),time:v('tm'),ings:v('in'),steps:v('st'),tips:v('tp'),img,pic:r.pic||'',created:r.created||Date.now()});
+   dlg.close();
+  }catch{$('ok').disabled=false;$('err').textContent='השמירה נכשלה. ייתכן שאין לכם הרשאת כתיבה, או שקובץ התמונה לא נתמך.'}
+ };
+ if(!dlg.open)dlg.showModal();
+}
+function register(){
+ dlg.onchange=null;
+ dlg.innerHTML=`<h2>ברוכים הבאים</h2><label for="n">איזה שם יופיע על המתכונים שלך?</label><input id="n" maxlength="30"><div class="row"><button class="main" id="ok">כניסה</button><button id="no">רק להציץ</button></div><p id="err" role="alert"></p>`;
+ $('no').onclick=()=>dlg.close();
+ $('ok').onclick=async()=>{const n=$('n').value.trim();if(!n)return;try{await db.doc('cooks/'+uid).set({name:n});name=n;dlg.close();me()}catch{$('err').textContent='אין לך עדיין הרשאת כתיבה. בקשו מבעל האפליקציה.'}};
+ dlg.showModal();
+}
+function me(){$('who').textContent=name?'שלום, '+name:'';$('add').hidden=!uid;$('imp').hidden=!(name&&owner)}
+$('tiles').onclick=e=>{const t=e.target.closest('[data-c]');if(t){cat=t.dataset.c;render()}};
+$('imp').onclick=()=>{dlg.onchange=null;dlg.innerHTML=`<h2>העלאת תמונות מהאתר הישן</h2><input id="files" type="file" multiple accept="image/*"><div class="row"><button class="main" id="go">העלאה</button><button id="no">סגירה</button></div><p id="err" role="status"></p>`;$('no').onclick=()=>dlg.close();$('go').onclick=async()=>{
+ const base=s=>s.toLowerCase().replace(/-(\d+x\d+|scaled)(?=\.\w+$)/,''),pics=new Map([...$('files').files].map(f=>[base(f.name),f]));
+ $('go').disabled=true;let ok=0,bad=0;
+ for(const {id,owner,key,...r} of byCook[uid]||[]){const f=!r.img&&r.pic&&pics.get(base(r.pic));if(!f)continue;
+  try{const img=(await assets.upload(await shrink(f))).id;await db.doc(`cooks/${uid}/recipes/${id}`).set({...r,img});ok++}catch{bad++}
+  $('err').textContent=`הועלו ${ok}, נכשלו ${bad}`}
+ $('err').textContent=`הסתיים: הועלו ${ok}, נכשלו ${bad}.`;$('go').disabled=false};dlg.showModal()};
+$('add').onclick=()=>name?edit():register();
+$('q').oninput=render;
+$('cats').onclick=e=>{if(e.target.tagName==='BUTTON'){cat=e.target.textContent;render()}};
+$('grid').onclick=e=>{const c=e.target.closest('.card');if(c)show(all().find(r=>r.key===c.dataset.k))};
+const fail=()=>{$('msg').textContent='לא הצלחנו לטעון את המתכונים. בדקו שאתם מחוברים ורעננו את הדף.'};
+(async()=>{
+ render();$('msg').textContent='טוען מתכונים…';
+ const cl=window.claude;if(!cl)return fail();
+ db=await cl.use('db');const user=await cl.use('user');assets=await cl.use('assets');
+ if(!db){$('who').textContent='';return fail()}
+ uid=user?await user.id():null;owner=user?await user.isOwner():false;
+ if(uid){
+  db.collection(`data/users/${uid}`).onSnapshot(s=>{favs=s.docs.find(d=>d.id==='favs')?.data().list||[];render()},()=>{});
+ }
+ let first=true;
+ db.collection('cooks').onSnapshot(s=>{
+  s.docs.forEach(d=>{const o=d.id;cooks[o]=d.data().name;
+   subs[o]||=db.collection(`cooks/${o}/recipes`).onSnapshot(q=>{byCook[o]=q.docs.map(x=>({...x.data(),id:x.id,owner:o,key:o+'_'+x.id}));render()},fail)});
+  render();
+  if(first&&!s.metadata?.fromCache){first=false;name=cooks[uid]||'';me();if(uid&&!name)register()}
+ },fail);
+})();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>

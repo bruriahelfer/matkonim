@@ -1,0 +1,14 @@
+create table profiles(id uuid primary key references auth.users on delete cascade, name text not null unique);
+create table recipes(owner uuid references auth.users on delete cascade, id text, data jsonb not null, primary key(owner,id));
+create table favs(owner uuid primary key references auth.users on delete cascade, list jsonb not null);
+alter table profiles enable row level security;
+alter table recipes enable row level security;
+alter table favs enable row level security;
+create policy p_read on profiles for select to authenticated using (true);
+create policy p_add on profiles for insert to authenticated with check (id = auth.uid());
+create policy p_edit on profiles for update to authenticated using (id = auth.uid());
+create policy r_read on recipes for select to authenticated using (true);
+create policy r_own on recipes for all to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
+create policy f_own on favs for all to authenticated using (owner = auth.uid()) with check (owner = auth.uid());
+insert into storage.buckets(id,name,public) values ('photos','photos',true);
+create policy ph_add on storage.objects for insert to authenticated with check (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
