@@ -60,7 +60,7 @@ button[aria-pressed=true]:not(#f){background:var(--ink);color:var(--bg)}#cats bu
 <div class="row" style="margin:0 0 8px"><button class="main" id="add" hidden>הוספת מתכון</button><button id="shop">רשימת קניות</button><button id="out" onclick="logout()">יציאה</button></div>
 <div class="top"><span class="mute" id="who">מתחבר…</span></div>
 <input id="q" type="search" placeholder="חיפוש לפי שם או מצרך" aria-label="חיפוש">
-<nav id="cats"></nav><div id="kinds" class="row" style="margin:0"></div>
+<nav id="cats"></nav>
 </header>
 <main><div id="tiles"></div><div id="grid"></div><p id="msg" class="mute">טוען מתכונים…</p></main>
 <dialog id="dlg"></dialog>
@@ -78,15 +78,14 @@ const date=t=>new Date(t).toLocaleDateString('he-IL');
 function render(){
  $('cats').innerHTML=['הכל','נבחרים',...(cat==='הכל'?[]:C)].map(c=>`<button aria-pressed="${c===cat}">${c}</button>`).join('');
  const q=$('q').value.trim();
- const list=all().filter(r=>(cat==='הכל'||(cat==='נבחרים'?favs.includes(r.key):r.cats?.includes(cat)))&&(!kf||r.kind===kf)&&(r.title+' '+r.ings).includes(q));
- $('kinds').innerHTML=K.map(k=>`<button data-kf="${k}" aria-pressed="${k===kf}">${k}</button>`).join('');
+ const list=all().filter(r=>(cat==='הכל'||(cat==='נבחרים'?favs.includes(r.key):r.cats?.includes(cat)))&&(r.title+' '+r.ings).includes(q));
  $('grid').innerHTML=list.map(r=>`<button class="card" data-k="${esc(r.key)}">${cover(r)}<div class="t"><h3>${favs.includes(r.key)?'♥ ':''}${esc(r.title)}</h3><small>${esc(cooks[r.owner])}, ${date(r.created)}</small></div></button>`).join('');
- $('tiles').innerHTML=cat==='הכל'&&!q&&!kf?C.map(c=>`<button data-c="${c}"><img alt="" src="${pic(c)}"><b>${c}</b></button>`).join(''):'';
+ $('tiles').innerHTML=cat==='הכל'&&!q?C.map(c=>`<button data-c="${c}"><img alt="" src="${pic(c)}"><b>${c}</b></button>`).join(''):'';
  $('msg').textContent=list.length?'':q?'לא נמצאו מתכונים לחיפוש הזה.':cat==='נבחרים'?'עוד אין נבחרים. פותחים מתכון ולוחצים על הלב.':'אין כאן עדיין מתכונים. זה הזמן להוסיף את הראשון.';
 }
 const dlg=$('dlg');
 const mem=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage[k]||'[]');localStorage[k]=JSON.stringify(v)}catch{return []}};
-const K=['פרווה','חלבי','בשרי'];let kf='',mult=1,lock=null;
+const K=['פרווה','חלבי','בשרי'];let mult=1,lock=null;
 const W={'חצי':.5,'רבע':.25,'שליש':1/3,'שני':2,'שתי':2,'שניים':2,'שתיים':2,'שלוש':3,'שלושה':3,'ארבע':4,'ארבעה':4,'חמש':5,'חמישה':5},U={'כוס':'כוסות','כף':'כפות','כפית':'כפיות','שקית':'שקיות','ביצה':'ביצים','גביע':'גביעים','חבילה':'חבילות','מיכל':'מיכלים','קופסה':'קופסאות'},F={'¼':.25,'½':.5,'¾':.75,'⅓':1/3,'⅔':2/3};
 const num=s=>s.split(/\s+/).reduce((t,p)=>t+(p in F?F[p]:p.includes('/')?p.split('/')[0]/p.split('/')[1]:parseFloat(p)+(F[p.slice(-1)]||0)),0);
 const fmt=n=>{const i=Math.floor(n+.01),d=n-i,f=Object.keys(F).find(k=>Math.abs(F[k]-d)<.02);return f?(i||'')+f:String(Math.round(n*100)/100)};
@@ -123,7 +122,6 @@ function shopping(){
  if(!dlg.open)dlg.showModal();
 }
 $('shop').onclick=shopping;count();
-$('kinds').onclick=e=>{const k=e.target.dataset.kf;if(k){kf=kf===k?'':k;render()}};
 function show(r){
  const done=mem('c'+r.key),fav=favs.includes(r.key);
  dlg.innerHTML=`<div class="xw"><button id="x" aria-label="סגירה">✕</button><a id="wa" target="_blank" rel="noopener" aria-label="שיתוף בוואטסאפ" href="${wa([r.title,'','מצרכים:',...scaled(r),'','אופן ההכנה:',r.steps,r.tips?'\nטיפים:\n'+r.tips:''].join('\n'))}">💬</a>${uid?`<button id="f" aria-pressed="${fav}" aria-label="${fav?'הסרה מהנבחרים':'הוספה לנבחרים'}">${fav?'♥':'♡'}</button>`:''}</div>${cover(r)}<h2>${esc(r.title)}</h2><div class="mute">הועלה ב-${date(r.created)} על ידי ${esc(cooks[r.owner])}${r.source?`<br>מקור: ${esc(r.source)}`:''}${r.time?`<br>זמן הכנה: ${esc(r.time)}`:''}<br>${esc(r.cats?.join(', '))}</div>
@@ -146,7 +144,7 @@ function shrink(file){return new Promise((ok,no)=>{const i=new Image();i.onload=
 function edit(r={}){
  const f=(id,l,v,area,req)=>`<label for="${id}">${l}</label>${area?`<textarea id="${id}" rows="${area}">${esc(v)}</textarea>`:`<input id="${id}" value="${esc(v)}">`}`;
  sleep();dlg.onchange=null;
- dlg.innerHTML=`<h2>${r.id?'עריכת מתכון':'מתכון חדש'}</h2>${f('t','שם המתכון',r.title)}<label>קטגוריות (אפשר כמה)</label><div class="checks">${C.map(c=>`<label><input type="checkbox" value="${c}" ${r.cats?.includes(c)?'checked':''}> ${c}</label>`).join('')}</div>${f('s','מקור המתכון (לא חובה)',r.source)}${f('tm','זמן הכנה (לא חובה)',r.time)}${f('in','מצרכים, כל אחד בשורה נפרדת',r.ings,6)}${f('st','אופן ההכנה',r.steps,6)}${f('tp','טיפים',r.tips,3)}
+ dlg.innerHTML=`<h2>${r.id?'עריכת מתכון':'מתכון חדש'}</h2>${f('t','שם המתכון',r.title)}<label>קטגוריות (אפשר כמה)</label><div class="checks">${C.map(c=>`<label><input type="checkbox" value="${c}" ${r.cats?.includes(c)?'checked':''}> ${c}</label>`).join('')}</div><label for="kd">פרווה, חלבי או בשרי</label><select id="kd">${['',...K].map(k=>`<option value="${k}" ${(r.kind||'')===k?'selected':''}>${k||'לא צוין'}</option>`).join('')}</select>${f('s','מקור המתכון (לא חובה)',r.source)}${f('tm','זמן הכנה (לא חובה)',r.time)}${f('in','מצרכים, כל אחד בשורה נפרדת',r.ings,6)}${f('st','אופן ההכנה',r.steps,6)}${f('tp','טיפים',r.tips,3)}
  ${assets?'<label for="ph">תמונה</label><input id="ph" type="file" accept="image/*">':'<p class="mute">העלאת תמונות אינה זמינה בחשבון או בתצוגה הזו.</p>'}
  <div class="row"><button class="main" id="ok">שמירת המתכון</button><button id="no">ביטול</button></div><p id="err" role="alert"></p>`;
  $('no').onclick=()=>dlg.close();
@@ -158,7 +156,7 @@ function edit(r={}){
    let img=r.img||'';const file=$('ph')?.files[0];
    if(file)img=(await assets.upload(await shrink(file))).id;
    const id=r.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-   await db.doc(`cooks/${uid}/recipes/${id}`).set({title:v('t'),cats,source:v('s'),time:v('tm'),ings:v('in'),steps:v('st'),tips:v('tp'),img,pic:r.pic||'',kind:r.kind||'',created:r.created||Date.now()});
+   await db.doc(`cooks/${uid}/recipes/${id}`).set({title:v('t'),cats,source:v('s'),time:v('tm'),ings:v('in'),steps:v('st'),tips:v('tp'),img,pic:r.pic||'',kind:v('kd'),created:r.created||Date.now()});
    dlg.close();
   }catch{$('ok').disabled=false;$('err').textContent='השמירה נכשלה. ייתכן שאין לכם הרשאת כתיבה, או שקובץ התמונה לא נתמך.'}
  };
