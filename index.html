@@ -127,14 +127,13 @@ $('kinds').onclick=e=>{const k=e.target.dataset.kf;if(k){kf=kf===k?'':k;render()
 function show(r){
  const done=mem('c'+r.key),fav=favs.includes(r.key);
  dlg.innerHTML=`<div class="xw"><button id="x" aria-label="סגירה">✕</button><a id="wa" target="_blank" rel="noopener" aria-label="שיתוף בוואטסאפ" href="${wa([r.title,'','מצרכים:',...scaled(r),'','אופן ההכנה:',r.steps,r.tips?'\nטיפים:\n'+r.tips:''].join('\n'))}">💬</a>${uid?`<button id="f" aria-pressed="${fav}" aria-label="${fav?'הסרה מהנבחרים':'הוספה לנבחרים'}">${fav?'♥':'♡'}</button>`:''}</div>${cover(r)}<h2>${esc(r.title)}</h2><div class="mute">הועלה ב-${date(r.created)} על ידי ${esc(cooks[r.owner])}${r.source?`<br>מקור: ${esc(r.source)}`:''}${r.time?`<br>זמן הכנה: ${esc(r.time)}`:''}<br>${esc(r.cats?.join(', '))}</div>
- ${r.owner===uid?`<div class="row">${K.map(k=>`<button data-k="${k}" aria-pressed="${r.kind===k}">${k}</button>`).join('')}</div>`:r.kind?`<div>${esc(r.kind)}</div>`:''}
+
  <h3>מצרכים</h3><div class="row" style="margin:0">${[1,1.5,2,2.5,3].map(m=>`<button data-m="${m}" aria-pressed="${m===mult}">×${m}</button>`).join('')}</div>${mult>1?'<p class="mute">כדאי לבדוק את הכמויות. זמני אפייה וגודל תבנית לא משתנים אוטומטית.</p>':''}<div class="ing">${scaled(r).map((x,i)=>x.trim().endsWith(':')?`<h4>${esc(x)}</h4>`:`<label><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div>
  <h3>אופן ההכנה</h3><div class="pre">${esc(r.steps)}</div>${r.tips?`<h3>טיפים</h3><div class="pre tip">${esc(r.tips)}</div>`:''}
  <div class="row"><button id="buy">הוספה לרשימת קניות</button><button id="clr">ניקוי הסימונים</button>${r.owner===uid?'<button id="ed">עריכה</button><button id="del">מחיקה</button>':''}</div><p id="err" role="alert"></p>`;
  dlg.onchange=()=>mem('c'+r.key,[...dlg.querySelectorAll('[data-i]:checked')].map(e=>+e.dataset.i));
  $('x').onclick=()=>dlg.close();
  dlg.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mult=+b.dataset.m;show(r)});
- dlg.querySelectorAll('.row [data-k]').forEach(b=>b.onclick=async()=>{const k=r.kind===b.dataset.k?'':b.dataset.k,{id,owner,key,...d}=r;try{await db.doc(`cooks/${uid}/recipes/${id}`).set({...d,kind:k});r.kind=k;render();show(r)}catch{$('err').textContent='השמירה נכשלה, נסו שוב.'}});
  $('buy').onclick=e=>{mem('shop',[...items(),...scaled(r).filter(x=>!x.trim().endsWith(':')).map(t=>({t,from:r.title}))]);count();e.target.textContent='נוסף לרשימה';e.target.disabled=true};
  awake();
  $('clr').onclick=()=>{mem('c'+r.key,[]);show(r)};
@@ -147,7 +146,7 @@ function shrink(file){return new Promise((ok,no)=>{const i=new Image();i.onload=
 function edit(r={}){
  const f=(id,l,v,area,req)=>`<label for="${id}">${l}</label>${area?`<textarea id="${id}" rows="${area}">${esc(v)}</textarea>`:`<input id="${id}" value="${esc(v)}">`}`;
  sleep();dlg.onchange=null;
- dlg.innerHTML=`<h2>${r.id?'עריכת מתכון':'מתכון חדש'}</h2>${f('t','שם המתכון',r.title)}<label>קטגוריות (אפשר כמה)</label><div class="checks">${C.map(c=>`<label><input type="checkbox" value="${c}" ${r.cats?.includes(c)?'checked':''}> ${c}</label>`).join('')}</div><label for="kd">פרווה, חלבי או בשרי</label><select id="kd">${['',...K].map(k=>`<option value="${k}" ${(r.kind||'')===k?'selected':''}>${k||'לא צוין'}</option>`).join('')}</select>${f('s','מקור המתכון (לא חובה)',r.source)}${f('tm','זמן הכנה (לא חובה)',r.time)}${f('in','מצרכים, כל אחד בשורה נפרדת',r.ings,6)}${f('st','אופן ההכנה',r.steps,6)}${f('tp','טיפים',r.tips,3)}
+ dlg.innerHTML=`<h2>${r.id?'עריכת מתכון':'מתכון חדש'}</h2>${f('t','שם המתכון',r.title)}<label>קטגוריות (אפשר כמה)</label><div class="checks">${C.map(c=>`<label><input type="checkbox" value="${c}" ${r.cats?.includes(c)?'checked':''}> ${c}</label>`).join('')}</div>${f('s','מקור המתכון (לא חובה)',r.source)}${f('tm','זמן הכנה (לא חובה)',r.time)}${f('in','מצרכים, כל אחד בשורה נפרדת',r.ings,6)}${f('st','אופן ההכנה',r.steps,6)}${f('tp','טיפים',r.tips,3)}
  ${assets?'<label for="ph">תמונה</label><input id="ph" type="file" accept="image/*">':'<p class="mute">העלאת תמונות אינה זמינה בחשבון או בתצוגה הזו.</p>'}
  <div class="row"><button class="main" id="ok">שמירת המתכון</button><button id="no">ביטול</button></div><p id="err" role="alert"></p>`;
  $('no').onclick=()=>dlg.close();
@@ -159,7 +158,7 @@ function edit(r={}){
    let img=r.img||'';const file=$('ph')?.files[0];
    if(file)img=(await assets.upload(await shrink(file))).id;
    const id=r.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-   await db.doc(`cooks/${uid}/recipes/${id}`).set({title:v('t'),cats,source:v('s'),time:v('tm'),ings:v('in'),steps:v('st'),tips:v('tp'),img,pic:r.pic||'',kind:v('kd'),created:r.created||Date.now()});
+   await db.doc(`cooks/${uid}/recipes/${id}`).set({title:v('t'),cats,source:v('s'),time:v('tm'),ings:v('in'),steps:v('st'),tips:v('tp'),img,pic:r.pic||'',kind:r.kind||'',created:r.created||Date.now()});
    dlg.close();
   }catch{$('ok').disabled=false;$('err').textContent='השמירה נכשלה. ייתכן שאין לכם הרשאת כתיבה, או שקובץ התמונה לא נתמך.'}
  };
