@@ -55,13 +55,15 @@ button[aria-pressed=true]:not(#f){background:var(--ink);color:var(--bg)}#cats bu
 .xw #wa img{vertical-align:middle;filter:invert(1)}.xw #f svg{vertical-align:middle}#person{display:flex;align-items:center;gap:8px}
 #news .tip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 .face{display:inline-block;width:30px;height:30px;border-radius:50%;object-fit:cover;vertical-align:middle;background:var(--line);color:var(--ink);text-align:center;font:700 15px/30px Assistant,Arial,sans-serif}
+.bar{display:flex;gap:8px;margin-bottom:10px}.bar button{position:relative;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+.bar button[hidden]{display:none}.bar #person{margin-inline-end:auto}.bar svg{display:block}
+#shop[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:-4px;inset-inline-end:-4px;min-width:18px;border-radius:9px;background:var(--pom);color:var(--on);font:700 12px/18px Assistant,Arial,sans-serif}
 </style>
 </head>
 <body>
 <header>
 <div class="hero"><h1>ספר המתכונים שלנו</h1></div>
-<div class="row" style="margin:0 0 8px"><button class="main" id="add" hidden>הוספת מתכון</button><button id="shop">רשימת קניות</button><button id="out" onclick="logout()" hidden>יציאה</button></div>
-<div class="top"><span></span><button id="person" aria-label="התחברות"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><span id="who"></span></button></div>
+<div class="bar"><button id="person" aria-label="התחברות" title="התחברות"><span id="who"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 21c1-5 15-5 16 0"/></svg></span></button><button class="main" id="add" aria-label="הוספת מתכון" title="הוספת מתכון" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="shop" aria-label="רשימת קניות" title="רשימת קניות"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01"/></svg></button><button id="out" onclick="logout()" aria-label="יציאה" title="יציאה" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button></div>
 <input id="q" type="search" placeholder="חיפוש לפי שם או מצרך" aria-label="חיפוש">
 <nav id="cats"></nav><div id="kinds" class="row" style="margin:0"></div>
 </header>
@@ -121,7 +123,7 @@ const awake=async()=>{try{if(!lock&&navigator.wakeLock){lock=await navigator.wak
 const sleep=()=>{lock?.release();lock=null};
 dlg.addEventListener('close',sleep);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dlg.open&&$('wa'))awake()});
-const items=()=>mem('shop'),count=()=>$('shop').textContent='רשימת קניות'+(items().length?` (${items().length})`:'');
+const items=()=>mem('shop'),count=()=>$('shop').dataset.n=items().length||'';
 function pick(r){
  const l=scaled(r).filter(x=>!x.trim().endsWith(':'));
  dlg.onchange=null;
@@ -186,7 +188,7 @@ function edit(r={}){
  };
  if(!dlg.open)dlg.showModal();
 }
-function me(){$('who').innerHTML=name?face(uid)+' '+esc(name):'';$('add').hidden=!(uid&&name);$('out').hidden=!uid;}
+function me(){if(name){$('who').innerHTML=face(uid);$('person').title=name}$('add').hidden=!(uid&&name);$('out').hidden=!uid;}
 $('tiles').onclick=e=>{const t=e.target.closest('[data-c]');if(t){cat=t.dataset.c;render()}};
 $('add').onclick=()=>edit();
 $('person').onclick=()=>{if(!uid)return login();profile()};
