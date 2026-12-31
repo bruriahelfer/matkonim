@@ -62,6 +62,7 @@ button[aria-pressed=true]:not(#f){background:var(--ink);color:var(--bg)}#cats bu
 .bar #person{display:grid;place-items:center}#who{display:flex}#who .face{display:block;width:36px;height:36px;line-height:36px}
 .badge{display:inline-block;font:700 12px/1.6 Assistant,Arial,sans-serif;border-radius:10px;padding:0 8px;vertical-align:middle;color:#fff;background:#2f6b45}.badge.k1{background:#2663a6}.badge.k2{background:#9b2c2c}.badge.k3{background:linear-gradient(270deg,#2f6b45 50%,#2663a6 50%)}
 .kc{display:flex;flex-wrap:wrap;gap:6px 14px}.kc label{font-weight:400;margin:0}.kc input{width:auto}
+#news #read{margin-inline-start:auto;width:34px;height:34px;padding:0;border-radius:50%}
 </style>
 </head>
 <body>
@@ -93,8 +94,8 @@ function render(){
  $('grid').innerHTML=list.map(r=>`<button class="card" data-k="${esc(r.key)}">${cover(r)}<div class="t"><h3>${face(r.owner)} ${favs.includes(r.key)?'♥ ':''}${esc(r.title)} ${badge(r)}</h3><small>${esc(cooks[r.owner])}, ${date(r.created)}</small></div></button>`).join('');
  $('tiles').innerHTML=cat==='הכל'&&!q&&!kf?C.map(c=>`<button data-c="${c}"><img alt="" src="${pic(c)}"><b>${c}</b></button>`).join(''):'';
  let seen=mem('seen');if(typeof seen!=='number'){seen=Date.now();mem('seen',seen)}
- const nw=all().filter(r=>r.created>seen&&r.owner!==uid);
- $('news').innerHTML=nw.length?`<div class="tip"><b>${nw.length===1?'מתכון חדש עלה':nw.length+' מתכונים חדשים עלו'}</b>${nw.map(r=>`<button data-new="${esc(r.key)}">${esc(r.title)} (${esc(cooks[r.owner])})</button>`).join('')}<button id="read">ראיתי</button></div>`:'';
+ const nw=all().filter(r=>r.created>seen&&r.owner!==uid&&!mem('read').includes(r.key));
+ $('news').innerHTML=nw.length?`<div class="tip"><b>${nw.length===1?'מתכון חדש עלה':nw.length+' מתכונים חדשים עלו'}</b>${nw.map(r=>`<button data-new="${esc(r.key)}">${esc(r.title)} (${esc(cooks[r.owner])})</button>`).join('')}<button id="read" aria-label="סגירת ההודעה" title="סגירה">✕</button></div>`:'';
  $('msg').textContent=list.length?'':q?'לא נמצאו מתכונים לחיפוש הזה.':cat==='נבחרים'?'עוד אין נבחרים. פותחים מתכון ולוחצים על הלב.':'אין כאן עדיין מתכונים. זה הזמן להוסיף את הראשון.';
 }
 const dlg=$('dlg');
@@ -150,7 +151,7 @@ function shopping(){
  if(!dlg.open)dlg.showModal();
 }
 $('shop').onclick=shopping;count();
-$('news').onclick=e=>{const k=e.target.dataset.new;if(k){mult=1;show(all().find(r=>r.key===k))}else if(e.target.id==='read'){mem('seen',Date.now());render()}};
+$('news').onclick=e=>{const k=e.target.dataset.new;if(k){mult=1;show(all().find(r=>r.key===k));mem('read',[...mem('read'),k]);render()}else if(e.target.id==='read'){mem('seen',Date.now());render()}};
 $('kinds').onclick=e=>{const k=e.target.dataset.kf;if(k){kf=kf===k?'':k;render()}};
 function show(r){
  const done=mem('c'+r.key),fav=favs.includes(r.key);
