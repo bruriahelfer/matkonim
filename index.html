@@ -53,6 +53,7 @@ select{width:100%;padding:10px;font:inherit;color:inherit;background:var(--card)
 button[aria-pressed=true]:not(#f){background:var(--ink);color:var(--bg)}#cats button[aria-pressed=true]{background:none;color:var(--pom)}
 .row a{align-self:center;color:var(--pom)}.xw #wa{display:inline-block;float:right;width:44px;height:44px;margin:8px 0;border-radius:50%;background:#25d366;text-align:center;line-height:44px;text-decoration:none;font-size:22px;box-shadow:0 2px 8px #0006}
 .xw #wa img{vertical-align:middle;filter:invert(1)}.xw #f svg{vertical-align:middle}#person{display:flex;align-items:center;gap:8px}
+#news .tip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -63,7 +64,7 @@ button[aria-pressed=true]:not(#f){background:var(--ink);color:var(--bg)}#cats bu
 <input id="q" type="search" placeholder="חיפוש לפי שם או מצרך" aria-label="חיפוש">
 <nav id="cats"></nav><div id="kinds" class="row" style="margin:0"></div>
 </header>
-<main><div id="tiles"></div><div id="grid"></div><p id="msg" class="mute">טוען מתכונים…</p></main>
+<main><div id="news"></div><div id="tiles"></div><div id="grid"></div><p id="msg" class="mute">טוען מתכונים…</p></main>
 <dialog id="dlg"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
@@ -83,6 +84,9 @@ function render(){
  $('kinds').innerHTML=K.map(k=>`<button data-kf="${k}" aria-pressed="${k===kf}">${k}</button>`).join('');
  $('grid').innerHTML=list.map(r=>`<button class="card" data-k="${esc(r.key)}">${cover(r)}<div class="t"><h3>${favs.includes(r.key)?'♥ ':''}${esc(r.title)}</h3><small>${esc(cooks[r.owner])}, ${date(r.created)}</small></div></button>`).join('');
  $('tiles').innerHTML=cat==='הכל'&&!q&&!kf?C.map(c=>`<button data-c="${c}"><img alt="" src="${pic(c)}"><b>${c}</b></button>`).join(''):'';
+ let seen=mem('seen');if(typeof seen!=='number'){seen=Date.now();mem('seen',seen)}
+ const nw=all().filter(r=>r.created>seen&&r.owner!==uid);
+ $('news').innerHTML=nw.length?`<div class="tip"><b>${nw.length===1?'מתכון חדש עלה':nw.length+' מתכונים חדשים עלו'}</b>${nw.map(r=>`<button data-new="${esc(r.key)}">${esc(r.title)} (${esc(cooks[r.owner])})</button>`).join('')}<button id="read">ראיתי</button></div>`:'';
  $('msg').textContent=list.length?'':q?'לא נמצאו מתכונים לחיפוש הזה.':cat==='נבחרים'?'עוד אין נבחרים. פותחים מתכון ולוחצים על הלב.':'אין כאן עדיין מתכונים. זה הזמן להוסיף את הראשון.';
 }
 const dlg=$('dlg');
@@ -103,11 +107,13 @@ function scale(x,m){
  }else return {t:x,same:true};
  const half=rest.match(/^(\s*(?:[א-ת]+)?)\s+ו(חצי|רבע)(?![א-ת])(.*)$/);
  if(half){q+=W[half[2]];rest=half[1]+half[3]}
- const v=q*m;return {t:fmt(v)+(v>1?unit(rest):rest)};
+ const v=q*m;return {t:fmt(v)+(v>1?unit(rest):single(rest))};
 }
 const admin=()=>name==='ברוריה';
+const single=r=>r.replace(/^(\s*)([א-ת]+)/,(a,sp,w)=>sp+(Object.keys(U).find(k=>U[k]===w)||w));
+const ltr=t=>t.replace(/\d+(?:\s+\d\/\d|\s?[¼½¾⅓⅔])/g,'\u2066$&\u2069');
 const lines=r=>r.ings.split('\n').filter(x=>x.trim());
-const scaled=r=>lines(r).map(x=>{const s=scale(x,mult);return s.same&&!x.trim().endsWith(':')?x+' (לא הוכפל)':s.t});
+const scaled=r=>lines(r).map(x=>{const s=scale(x,mult);return ltr(s.same&&!x.trim().endsWith(':')?x+' (לא חושב)':s.t)});
 const wa=t=>'https://wa.me/?text='+encodeURIComponent(t);
 const awake=async()=>{try{if(!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null}}catch{}};
 const sleep=()=>{lock?.release();lock=null};
@@ -135,11 +141,12 @@ function shopping(){
  if(!dlg.open)dlg.showModal();
 }
 $('shop').onclick=shopping;count();
+$('news').onclick=e=>{const k=e.target.dataset.new;if(k){mult=1;show(all().find(r=>r.key===k))}else if(e.target.id==='read'){mem('seen',Date.now());render()}};
 $('kinds').onclick=e=>{const k=e.target.dataset.kf;if(k){kf=kf===k?'':k;render()}};
 function show(r){
  const done=mem('c'+r.key),fav=favs.includes(r.key);
  dlg.innerHTML=`<div class="xw"><button id="x" aria-label="סגירה">✕</button><a id="wa" target="_blank" rel="noopener" aria-label="שיתוף בוואטסאפ" href="${wa([r.title,'','מצרכים:',...scaled(r),'','אופן ההכנה:',r.steps,r.tips?'\nטיפים:\n'+r.tips:''].join('\n'))}"><img alt="" width="26" height="26" src="https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/whatsapp.svg"></a>${uid?`<button id="f" aria-pressed="${fav}" aria-label="${fav?'הסרה מהנבחרים':'הוספה לנבחרים'}"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="${fav?'currentColor':'none'}"><path d="M12 20S3 14.5 3 8.5C3 5.5 5.2 4 7.5 4c2 0 3.5 1.2 4.5 2.7C13 5.2 14.5 4 16.5 4 18.8 4 21 5.5 21 8.5 21 14.5 12 20 12 20Z"/></svg></button>`:''}</div>${cover(r)}<h2>${esc(r.title)}</h2><div class="mute">הועלה ב-${date(r.created)} על ידי ${esc(cooks[r.owner])}${r.source?`<br>מקור: ${esc(r.source)}`:''}${r.time?`<br>זמן הכנה: ${esc(r.time)}`:''}<br>${esc(r.cats?.join(', '))}</div>
- <h3>מצרכים</h3><div class="row" style="margin:0">${[1,1.5,2,2.5,3].map(m=>`<button data-m="${m}" aria-pressed="${m===mult}">×${m}</button>`).join('')}</div>${mult>1?'<p class="mute">כדאי לבדוק את הכמויות. זמני אפייה וגודל תבנית לא משתנים אוטומטית.</p>':''}<div class="ing">${scaled(r).map((x,i)=>x.trim().endsWith(':')?`<h4>${esc(x)}</h4>`:`<label><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div>
+ <h3>מצרכים</h3><div class="row" style="margin:0">${[.5,1,1.5,2].map(m=>`<button data-m="${m}" aria-pressed="${m===mult}">×${m===.5?'½':ltr(fmt(m))}</button>`).join('')}</div>${mult!==1?'<p class="mute">כדאי לבדוק את הכמויות. זמני אפייה וגודל תבנית לא משתנים אוטומטית.</p>':''}<div class="ing">${scaled(r).map((x,i)=>x.trim().endsWith(':')?`<h4>${esc(x)}</h4>`:`<label><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div>
  <h3>אופן ההכנה</h3><div class="pre">${esc(r.steps)}</div>${r.tips?`<h3>טיפים</h3><div class="pre tip">${esc(r.tips)}</div>`:''}
  <div class="row"><button id="buy">הוספה לרשימת קניות</button><button id="clr">ניקוי הסימונים</button>${uid&&(r.owner===uid||admin())?'<button id="ed">עריכה</button><button id="del">מחיקה</button>':''}</div><p id="err" role="alert"></p>`;
  dlg.onchange=()=>mem('c'+r.key,[...dlg.querySelectorAll('[data-i]:checked')].map(e=>+e.dataset.i));
