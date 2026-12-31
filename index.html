@@ -155,10 +155,10 @@ $('news').onclick=e=>{const k=e.target.dataset.new;if(k){mult=1;show(all().find(
 $('kinds').onclick=e=>{const k=e.target.dataset.kf;if(k){kf=kf===k?'':k;render()}};
 function show(r){
  const done=mem('c'+r.key),fav=favs.includes(r.key);
- dlg.innerHTML=`<div class="xw"><button id="x" aria-label="סגירה">✕</button><a id="wa" target="_blank" rel="noopener" aria-label="שיתוף בוואטסאפ" href="${wa([r.title,'',...(r.ings.trim()?['מצרכים:',...scaled(r),'']:[]),'אופן ההכנה:',r.steps,r.tips?'\nטיפים:\n'+r.tips:''].join('\n'))}"><img alt="" width="26" height="26" src="https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/whatsapp.svg"></a>${uid?`<button id="f" aria-pressed="${fav}" aria-label="${fav?'הסרה מהנבחרים':'הוספה לנבחרים'}"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="${fav?'currentColor':'none'}"><path d="M12 20S3 14.5 3 8.5C3 5.5 5.2 4 7.5 4c2 0 3.5 1.2 4.5 2.7C13 5.2 14.5 4 16.5 4 18.8 4 21 5.5 21 8.5 21 14.5 12 20 12 20Z"/></svg></button>`:''}</div>${cover(r)}<h2>${face(r.owner)} ${esc(r.title)} ${badge(r)}</h2><div class="mute">הועלה ב-${date(r.created)} על ידי ${esc(cooks[r.owner])}${r.source?`<br>מקור: ${esc(r.source)}`:''}${r.time?`<br>זמן הכנה: ${esc(r.time)}`:''}<br>${esc(r.cats?.join(', '))}</div>
+ dlg.innerHTML=`<div class="xw"><button id="x" aria-label="סגירה">✕</button><a id="wa" target="_blank" rel="noopener" aria-label="שיתוף בוואטסאפ" href="${wa([r.title,'',...(r.ings.trim()?['מצרכים:',...scaled(r),'']:[]),...(r.steps.trim()?['אופן ההכנה:',r.steps]:[]),r.tips?'\nטיפים:\n'+r.tips:''].join('\n'))}"><img alt="" width="26" height="26" src="https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/whatsapp.svg"></a>${uid?`<button id="f" aria-pressed="${fav}" aria-label="${fav?'הסרה מהנבחרים':'הוספה לנבחרים'}"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="${fav?'currentColor':'none'}"><path d="M12 20S3 14.5 3 8.5C3 5.5 5.2 4 7.5 4c2 0 3.5 1.2 4.5 2.7C13 5.2 14.5 4 16.5 4 18.8 4 21 5.5 21 8.5 21 14.5 12 20 12 20Z"/></svg></button>`:''}</div>${cover(r)}<h2>${face(r.owner)} ${esc(r.title)} ${badge(r)}</h2><div class="mute">הועלה ב-${date(r.created)} על ידי ${esc(cooks[r.owner])}${r.source?`<br>מקור: ${esc(r.source)}`:''}${r.time?`<br>זמן הכנה: ${esc(r.time)}`:''}<br>${esc(r.cats?.join(', '))}</div>
  ${r.ings.trim()?`<h3>מצרכים</h3><div class="row" style="margin:0">${[.5,1,1.5,2].map(m=>`<button data-m="${m}" aria-pressed="${m===mult}">×${m===.5?'½':ltr(fmt(m))}</button>`).join('')}</div>${mult!==1?'<p class="mute">כדאי לבדוק את הכמויות. זמני אפייה וגודל תבנית לא משתנים אוטומטית.</p>':''}<div class="ing">${scaled(r).map((x,i)=>x.trim().endsWith(':')?`<h4>${esc(x)}</h4>`:`<label><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div>
  `:''}
- <h3>אופן ההכנה</h3><div class="pre">${esc(r.steps)}</div>${r.tips?`<h3>טיפים</h3><div class="pre tip">${esc(r.tips)}</div>`:''}
+ ${r.steps.trim()?`<h3>אופן ההכנה</h3><div class="pre">${esc(r.steps)}</div>`:''}${r.tips?`<h3>טיפים</h3><div class="pre tip">${esc(r.tips)}</div>`:''}
  <div class="row">${r.ings.trim()?'<button id="buy">הוספה לרשימת קניות</button><button id="clr">ניקוי הסימונים</button>':''}${uid&&(r.owner===uid||admin())?'<button id="ed">עריכה</button><button id="del">מחיקה</button>':''}</div><p id="err" role="alert"></p>`;
  dlg.onchange=()=>mem('c'+r.key,[...dlg.querySelectorAll('[data-i]:checked')].map(e=>+e.dataset.i));
  $('x').onclick=()=>dlg.close();
@@ -181,7 +181,7 @@ function edit(r={}){
  $('no').onclick=()=>dlg.close();
  $('ok').onclick=async()=>{
   const cats=[...dlg.querySelectorAll('.checks :checked')].map(e=>e.value),v=id=>$(id).value.trim();
-  if(!v('t')||!v('st')||!cats.length){$('err').textContent='צריך שם, קטגוריה ואופן הכנה.';return}
+  if(!v('t')||!cats.length){$('err').textContent='צריך שם וקטגוריה.';return}
   $('ok').disabled=true;$('err').textContent='שומר…';
   try{
    let img=r.img||'';const file=$('ph')?.files[0];
