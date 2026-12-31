@@ -61,6 +61,7 @@ button[aria-pressed=true]:not(#f){background:var(--ink);color:var(--bg)}#cats bu
 #cv{display:block;width:min(300px,100%);aspect-ratio:1;margin:0 auto;border-radius:50%;touch-action:none;cursor:grab}
 .bar #person{display:grid;place-items:center}#who{display:flex}#who .face{display:block;width:36px;height:36px;line-height:36px}
 .badge{display:inline-block;font:700 12px/1.6 Assistant,Arial,sans-serif;border-radius:10px;padding:0 8px;vertical-align:middle;color:#fff;background:#2f6b45}.badge.k1{background:#2663a6}.badge.k2{background:#9b2c2c}.badge.k3{background:linear-gradient(270deg,#2f6b45 50%,#2663a6 50%)}
+.kc{display:flex;flex-wrap:wrap;gap:6px 14px}.kc label{font-weight:400;margin:0}.kc input{width:auto}
 </style>
 </head>
 <body>
@@ -116,7 +117,7 @@ function scale(x,m){
  if(half){q+=W[half[2]];rest=half[1]+half[3]}
  const v=q*m;return {t:fmt(v)+(v>1?unit(rest):single(rest))};
 }
-const badge=r=>[...K,'פרווה/חלבי'].includes(r.kind)?`<span class="badge k${[...K,'פרווה/חלבי'].indexOf(r.kind)}">${r.kind}</span>`:'';
+const badge=r=>(r.kind||'').split('/').filter(k=>K.includes(k)).map(k=>`<span class="badge k${K.indexOf(k)}">${k}</span>`).join(' ');
 const admin=()=>name==='ברוריה';
 const single=r=>r.replace(/^(\s*)([א-ת]+)/,(a,sp,w)=>sp+(Object.keys(U).find(k=>U[k]===w)||w));
 const ltr=t=>t.replace(/\d+(?:\s+\d\/\d|\s?[¼½¾⅓⅔])/g,'\u2066$&\u2069');
@@ -172,7 +173,7 @@ function shrink(file,max=1200){return new Promise((ok,no)=>{const i=new Image();
 function edit(r={}){
  const f=(id,l,v,area,req)=>`<label for="${id}">${l}</label>${area?`<textarea id="${id}" rows="${area}">${esc(v)}</textarea>`:`<input id="${id}" value="${esc(v)}">`}`;
  sleep();dlg.onchange=null;
- dlg.innerHTML=`<h2>${r.id?'עריכת מתכון':'מתכון חדש'}</h2>${f('t','שם המתכון',r.title)}${admin()&&r.id?`<label for="ow">מי העלה את המתכון</label><select id="ow">${Object.entries(cooks).map(([i,n])=>`<option value="${esc(i)}" ${i===r.owner?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}<label>קטגוריות (אפשר כמה)</label><div class="checks">${C.map(c=>`<label><input type="checkbox" value="${c}" ${r.cats?.includes(c)?'checked':''}> ${c}</label>`).join('')}</div><label for="kd">פרווה, חלבי או בשרי</label><select id="kd">${['',...K,'פרווה/חלבי'].map(k=>`<option value="${k}" ${(r.kind||'')===k?'selected':''}>${k||'לא צוין'}</option>`).join('')}</select>${f('s','מקור המתכון (לא חובה)',r.source)}${f('tm','זמן הכנה (לא חובה)',r.time)}${f('in','מצרכים, כל אחד בשורה נפרדת',r.ings,6)}${f('st','אופן ההכנה',r.steps,6)}${f('tp','טיפים',r.tips,3)}
+ dlg.innerHTML=`<h2>${r.id?'עריכת מתכון':'מתכון חדש'}</h2>${f('t','שם המתכון',r.title)}${admin()&&r.id?`<label for="ow">מי העלה את המתכון</label><select id="ow">${Object.entries(cooks).map(([i,n])=>`<option value="${esc(i)}" ${i===r.owner?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}<label>קטגוריות (אפשר כמה)</label><div class="checks">${C.map(c=>`<label><input type="checkbox" value="${c}" ${r.cats?.includes(c)?'checked':''}> ${c}</label>`).join('')}</div><label>פרווה, חלבי, בשרי (אפשר כמה)</label><div class="kc">${K.map(k=>`<label><input type="checkbox" value="${k}" ${(r.kind||'').split('/').includes(k)?'checked':''}> ${k}</label>`).join('')}</div>${f('s','מקור המתכון (לא חובה)',r.source)}${f('tm','זמן הכנה (לא חובה)',r.time)}${f('in','מצרכים, כל אחד בשורה נפרדת',r.ings,6)}${f('st','אופן ההכנה',r.steps,6)}${f('tp','טיפים',r.tips,3)}
  ${assets?'<label for="ph">תמונה</label><input id="ph" type="file" accept="image/*">':'<p class="mute">העלאת תמונות אינה זמינה בחשבון או בתצוגה הזו.</p>'}
  <div class="row"><button class="main" id="ok">שמירת המתכון</button><button id="no">ביטול</button></div><p id="err" role="alert"></p>`;
  $('no').onclick=()=>dlg.close();
@@ -185,7 +186,7 @@ function edit(r={}){
    if(file)img=(await assets.upload(await shrink(file))).id;
    const id=r.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);
    const from=r.owner||uid;
-   await db.doc(`cooks/${from}/recipes/${id}`).set({title:v('t'),cats,source:v('s'),time:v('tm'),ings:v('in'),steps:v('st'),tips:v('tp'),img,pic:r.pic||'',kind:v('kd'),created:r.created||Date.now()});
+   await db.doc(`cooks/${from}/recipes/${id}`).set({title:v('t'),cats,source:v('s'),time:v('tm'),ings:v('in'),steps:v('st'),tips:v('tp'),img,pic:r.pic||'',kind:[...dlg.querySelectorAll('.kc :checked')].map(e=>e.value).join('/'),created:r.created||Date.now()});
    const to=$('ow')?.value;if(to&&to!==from)await db.move(id,from,to);
    dlg.close();
   }catch{$('ok').disabled=false;$('err').textContent='השמירה נכשלה. ייתכן שאין לכם הרשאת כתיבה, או שקובץ התמונה לא נתמך.'}
