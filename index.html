@@ -194,8 +194,8 @@ $('add').onclick=()=>edit();
 $('person').onclick=()=>{if(!uid)return login();profile()};
 function profile(){
  dlg.onchange=null;
- const ids=admin()?Object.keys(cooks):[uid];
- dlg.innerHTML=`<h2>תמונות משתמשים</h2>${ids.map(i=>`<label>${face(i)} ${esc(cooks[i])}</label><input type="file" accept="image/*" data-u="${esc(i)}">`).join('')}<div class="row"><button id="pc">סגירה</button></div><p id="err" role="status"></p>`;
+ const ids=[uid];
+ dlg.innerHTML=`<h2>התמונה שלי</h2>${ids.map(i=>`<label>${face(i)} ${esc(cooks[i])}</label><input type="file" accept="image/*" data-u="${esc(i)}">`).join('')}<div class="row"><button id="pc">סגירה</button></div><p id="err" role="status"></p>`;
  $('pc').onclick=()=>dlg.close();
  dlg.onchange=async e=>{const i=e.target.dataset.u,f=e.target.files?.[0];if(!i||!f)return;$('err').textContent='מעלה…';
   try{const url=(await assets.upload(await shrink(f,200))).id;await db.avatar(i,url);faces[i]=url;render();me();profile()}catch{$('err').textContent='ההעלאה נכשלה. ודאו שהרצתם את avatars.sql.'}};
