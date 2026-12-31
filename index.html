@@ -60,7 +60,7 @@ button[aria-pressed=true]:not(#f){background:var(--ink);color:var(--bg)}#cats bu
 #shop[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:-4px;inset-inline-end:-4px;min-width:18px;border-radius:9px;background:var(--pom);color:var(--on);font:700 12px/18px Assistant,Arial,sans-serif}
 #cv{display:block;width:min(300px,100%);aspect-ratio:1;margin:0 auto;border-radius:50%;touch-action:none;cursor:grab}
 .bar #person{display:grid;place-items:center}#who{display:flex}#who .face{display:block;width:36px;height:36px;line-height:36px}
-.badge{display:inline-block;font:700 12px/1.6 Assistant,Arial,sans-serif;border-radius:10px;padding:0 8px;vertical-align:middle;color:#fff;background:#2f6b45}.badge.k1{background:#2663a6}.badge.k2{background:#9b2c2c}
+.badge{display:inline-block;font:700 12px/1.6 Assistant,Arial,sans-serif;border-radius:10px;padding:0 8px;vertical-align:middle;color:#fff;background:#2f6b45}.badge.k1{background:#2663a6}.badge.k2{background:#9b2c2c}.badge.k3{background:linear-gradient(270deg,#2f6b45 50%,#2663a6 50%)}
 </style>
 </head>
 <body>
@@ -87,7 +87,7 @@ const date=t=>new Date(t).toLocaleDateString('he-IL');
 function render(){
  $('cats').innerHTML=['הכל','נבחרים',...(cat==='הכל'?[]:C)].map(c=>`<button aria-pressed="${c===cat}">${c}</button>`).join('');
  const q=$('q').value.trim();
- const list=all().filter(r=>(cat==='הכל'||(cat==='נבחרים'?favs.includes(r.key):r.cats?.includes(cat)))&&(!kf||r.kind===kf)&&(r.title+' '+r.ings).includes(q));
+ const list=all().filter(r=>(cat==='הכל'||(cat==='נבחרים'?favs.includes(r.key):r.cats?.includes(cat)))&&(!kf||(r.kind||'').includes(kf))&&(r.title+' '+r.ings).includes(q));
  $('kinds').innerHTML=K.map(k=>`<button data-kf="${k}" aria-pressed="${k===kf}">${k}</button>`).join('');
  $('grid').innerHTML=list.map(r=>`<button class="card" data-k="${esc(r.key)}">${cover(r)}<div class="t"><h3>${face(r.owner)} ${favs.includes(r.key)?'♥ ':''}${esc(r.title)} ${badge(r)}</h3><small>${esc(cooks[r.owner])}, ${date(r.created)}</small></div></button>`).join('');
  $('tiles').innerHTML=cat==='הכל'&&!q&&!kf?C.map(c=>`<button data-c="${c}"><img alt="" src="${pic(c)}"><b>${c}</b></button>`).join(''):'';
@@ -116,7 +116,7 @@ function scale(x,m){
  if(half){q+=W[half[2]];rest=half[1]+half[3]}
  const v=q*m;return {t:fmt(v)+(v>1?unit(rest):single(rest))};
 }
-const badge=r=>K.includes(r.kind)?`<span class="badge k${K.indexOf(r.kind)}">${r.kind}</span>`:'';
+const badge=r=>[...K,'פרווה/חלבי'].includes(r.kind)?`<span class="badge k${[...K,'פרווה/חלבי'].indexOf(r.kind)}">${r.kind}</span>`:'';
 const admin=()=>name==='ברוריה';
 const single=r=>r.replace(/^(\s*)([א-ת]+)/,(a,sp,w)=>sp+(Object.keys(U).find(k=>U[k]===w)||w));
 const ltr=t=>t.replace(/\d+(?:\s+\d\/\d|\s?[¼½¾⅓⅔])/g,'\u2066$&\u2069');
@@ -172,7 +172,7 @@ function shrink(file,max=1200){return new Promise((ok,no)=>{const i=new Image();
 function edit(r={}){
  const f=(id,l,v,area,req)=>`<label for="${id}">${l}</label>${area?`<textarea id="${id}" rows="${area}">${esc(v)}</textarea>`:`<input id="${id}" value="${esc(v)}">`}`;
  sleep();dlg.onchange=null;
- dlg.innerHTML=`<h2>${r.id?'עריכת מתכון':'מתכון חדש'}</h2>${f('t','שם המתכון',r.title)}${admin()&&r.id?`<label for="ow">מי העלה את המתכון</label><select id="ow">${Object.entries(cooks).map(([i,n])=>`<option value="${esc(i)}" ${i===r.owner?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}<label>קטגוריות (אפשר כמה)</label><div class="checks">${C.map(c=>`<label><input type="checkbox" value="${c}" ${r.cats?.includes(c)?'checked':''}> ${c}</label>`).join('')}</div><label for="kd">פרווה, חלבי או בשרי</label><select id="kd">${['',...K].map(k=>`<option value="${k}" ${(r.kind||'')===k?'selected':''}>${k||'לא צוין'}</option>`).join('')}</select>${f('s','מקור המתכון (לא חובה)',r.source)}${f('tm','זמן הכנה (לא חובה)',r.time)}${f('in','מצרכים, כל אחד בשורה נפרדת',r.ings,6)}${f('st','אופן ההכנה',r.steps,6)}${f('tp','טיפים',r.tips,3)}
+ dlg.innerHTML=`<h2>${r.id?'עריכת מתכון':'מתכון חדש'}</h2>${f('t','שם המתכון',r.title)}${admin()&&r.id?`<label for="ow">מי העלה את המתכון</label><select id="ow">${Object.entries(cooks).map(([i,n])=>`<option value="${esc(i)}" ${i===r.owner?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}<label>קטגוריות (אפשר כמה)</label><div class="checks">${C.map(c=>`<label><input type="checkbox" value="${c}" ${r.cats?.includes(c)?'checked':''}> ${c}</label>`).join('')}</div><label for="kd">פרווה, חלבי או בשרי</label><select id="kd">${['',...K,'פרווה/חלבי'].map(k=>`<option value="${k}" ${(r.kind||'')===k?'selected':''}>${k||'לא צוין'}</option>`).join('')}</select>${f('s','מקור המתכון (לא חובה)',r.source)}${f('tm','זמן הכנה (לא חובה)',r.time)}${f('in','מצרכים, כל אחד בשורה נפרדת',r.ings,6)}${f('st','אופן ההכנה',r.steps,6)}${f('tp','טיפים',r.tips,3)}
  ${assets?'<label for="ph">תמונה</label><input id="ph" type="file" accept="image/*">':'<p class="mute">העלאת תמונות אינה זמינה בחשבון או בתצוגה הזו.</p>'}
  <div class="row"><button class="main" id="ok">שמירת המתכון</button><button id="no">ביטול</button></div><p id="err" role="alert"></p>`;
  $('no').onclick=()=>dlg.close();
