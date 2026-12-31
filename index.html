@@ -54,6 +54,7 @@ button[aria-pressed=true]:not(#f){background:var(--ink);color:var(--bg)}#cats bu
 .row a{align-self:center;color:var(--pom)}.xw #wa{display:inline-block;float:right;width:44px;height:44px;margin:8px 0;border-radius:50%;background:#25d366;text-align:center;line-height:44px;text-decoration:none;font-size:22px;box-shadow:0 2px 8px #0006}
 .xw #wa img{vertical-align:middle;filter:invert(1)}.xw #f svg{vertical-align:middle}#person{display:flex;align-items:center;gap:8px}
 #news .tip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.face{display:inline-block;width:30px;height:30px;border-radius:50%;object-fit:cover;vertical-align:middle;background:var(--line);color:var(--ink);text-align:center;font:700 15px/30px Assistant,Arial,sans-serif}
 </style>
 </head>
 <body>
@@ -72,7 +73,8 @@ button[aria-pressed=true]:not(#f){background:var(--ink);color:var(--bg)}#cats bu
 <script>
 const C=['עוגות','עוגיות','מנות אחרונות','סלטים','מנות עיקריות','דגים','מרקים','פשטידות','תוספות','כל מיני','פסח'];
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let db,assets,uid,name='',cat='הכל',favs=[],owner=false,byCook={},cooks={},subs={};
+let db,assets,uid,name='',cat='הכל',favs=[],owner=false,byCook={},cooks={},subs={},faces={};
+const face=o=>faces[o]?.startsWith('https://')?`<img class="face" alt="" src="${esc(faces[o])}">`:`<span class="face">${esc((cooks[o]||'?')[0])}</span>`;
 const all=()=>Object.values(byCook).flat().sort((a,b)=>b.created-a.created);
 const pic=c=>`img/c${C.indexOf(c)<0?9:C.indexOf(c)}.jpg`;
 const cover=r=>`<img class="cover" alt="" src="${r.img?.startsWith('https://')?esc(r.img):pic(r.cats?.[0])}">`;
@@ -82,7 +84,7 @@ function render(){
  const q=$('q').value.trim();
  const list=all().filter(r=>(cat==='הכל'||(cat==='נבחרים'?favs.includes(r.key):r.cats?.includes(cat)))&&(!kf||r.kind===kf)&&(r.title+' '+r.ings).includes(q));
  $('kinds').innerHTML=K.map(k=>`<button data-kf="${k}" aria-pressed="${k===kf}">${k}</button>`).join('');
- $('grid').innerHTML=list.map(r=>`<button class="card" data-k="${esc(r.key)}">${cover(r)}<div class="t"><h3>${favs.includes(r.key)?'♥ ':''}${esc(r.title)}</h3><small>${esc(cooks[r.owner])}, ${date(r.created)}</small></div></button>`).join('');
+ $('grid').innerHTML=list.map(r=>`<button class="card" data-k="${esc(r.key)}">${cover(r)}<div class="t"><h3>${face(r.owner)} ${favs.includes(r.key)?'♥ ':''}${esc(r.title)}</h3><small>${esc(cooks[r.owner])}, ${date(r.created)}</small></div></button>`).join('');
  $('tiles').innerHTML=cat==='הכל'&&!q&&!kf?C.map(c=>`<button data-c="${c}"><img alt="" src="${pic(c)}"><b>${c}</b></button>`).join(''):'';
  let seen=mem('seen');if(typeof seen!=='number'){seen=Date.now();mem('seen',seen)}
  const nw=all().filter(r=>r.created>seen&&r.owner!==uid);
@@ -145,7 +147,7 @@ $('news').onclick=e=>{const k=e.target.dataset.new;if(k){mult=1;show(all().find(
 $('kinds').onclick=e=>{const k=e.target.dataset.kf;if(k){kf=kf===k?'':k;render()}};
 function show(r){
  const done=mem('c'+r.key),fav=favs.includes(r.key);
- dlg.innerHTML=`<div class="xw"><button id="x" aria-label="סגירה">✕</button><a id="wa" target="_blank" rel="noopener" aria-label="שיתוף בוואטסאפ" href="${wa([r.title,'','מצרכים:',...scaled(r),'','אופן ההכנה:',r.steps,r.tips?'\nטיפים:\n'+r.tips:''].join('\n'))}"><img alt="" width="26" height="26" src="https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/whatsapp.svg"></a>${uid?`<button id="f" aria-pressed="${fav}" aria-label="${fav?'הסרה מהנבחרים':'הוספה לנבחרים'}"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="${fav?'currentColor':'none'}"><path d="M12 20S3 14.5 3 8.5C3 5.5 5.2 4 7.5 4c2 0 3.5 1.2 4.5 2.7C13 5.2 14.5 4 16.5 4 18.8 4 21 5.5 21 8.5 21 14.5 12 20 12 20Z"/></svg></button>`:''}</div>${cover(r)}<h2>${esc(r.title)}</h2><div class="mute">הועלה ב-${date(r.created)} על ידי ${esc(cooks[r.owner])}${r.source?`<br>מקור: ${esc(r.source)}`:''}${r.time?`<br>זמן הכנה: ${esc(r.time)}`:''}<br>${esc(r.cats?.join(', '))}</div>
+ dlg.innerHTML=`<div class="xw"><button id="x" aria-label="סגירה">✕</button><a id="wa" target="_blank" rel="noopener" aria-label="שיתוף בוואטסאפ" href="${wa([r.title,'','מצרכים:',...scaled(r),'','אופן ההכנה:',r.steps,r.tips?'\nטיפים:\n'+r.tips:''].join('\n'))}"><img alt="" width="26" height="26" src="https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/whatsapp.svg"></a>${uid?`<button id="f" aria-pressed="${fav}" aria-label="${fav?'הסרה מהנבחרים':'הוספה לנבחרים'}"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="${fav?'currentColor':'none'}"><path d="M12 20S3 14.5 3 8.5C3 5.5 5.2 4 7.5 4c2 0 3.5 1.2 4.5 2.7C13 5.2 14.5 4 16.5 4 18.8 4 21 5.5 21 8.5 21 14.5 12 20 12 20Z"/></svg></button>`:''}</div>${cover(r)}<h2>${face(r.owner)} ${esc(r.title)}</h2><div class="mute">הועלה ב-${date(r.created)} על ידי ${esc(cooks[r.owner])}${r.source?`<br>מקור: ${esc(r.source)}`:''}${r.time?`<br>זמן הכנה: ${esc(r.time)}`:''}<br>${esc(r.cats?.join(', '))}</div>
  <h3>מצרכים</h3><div class="row" style="margin:0">${[.5,1,1.5,2].map(m=>`<button data-m="${m}" aria-pressed="${m===mult}">×${m===.5?'½':ltr(fmt(m))}</button>`).join('')}</div>${mult!==1?'<p class="mute">כדאי לבדוק את הכמויות. זמני אפייה וגודל תבנית לא משתנים אוטומטית.</p>':''}<div class="ing">${scaled(r).map((x,i)=>x.trim().endsWith(':')?`<h4>${esc(x)}</h4>`:`<label><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div>
  <h3>אופן ההכנה</h3><div class="pre">${esc(r.steps)}</div>${r.tips?`<h3>טיפים</h3><div class="pre tip">${esc(r.tips)}</div>`:''}
  <div class="row"><button id="buy">הוספה לרשימת קניות</button><button id="clr">ניקוי הסימונים</button>${uid&&(r.owner===uid||admin())?'<button id="ed">עריכה</button><button id="del">מחיקה</button>':''}</div><p id="err" role="alert"></p>`;
@@ -160,7 +162,7 @@ function show(r){
  if($('del'))$('del').onclick=async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='לחצו שוב למחיקה סופית';return}try{await db.doc(`cooks/${r.owner}/recipes/${r.id}`).delete();dlg.close()}catch{$('err').textContent='המחיקה נכשלה, נסו שוב.'}};
  if(!dlg.open)dlg.showModal();
 }
-function shrink(file){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1200/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.82)};i.onerror=no;i.src=URL.createObjectURL(file)})}
+function shrink(file,max=1200){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.82)};i.onerror=no;i.src=URL.createObjectURL(file)})}
 function edit(r={}){
  const f=(id,l,v,area,req)=>`<label for="${id}">${l}</label>${area?`<textarea id="${id}" rows="${area}">${esc(v)}</textarea>`:`<input id="${id}" value="${esc(v)}">`}`;
  sleep();dlg.onchange=null;
@@ -184,10 +186,19 @@ function edit(r={}){
  };
  if(!dlg.open)dlg.showModal();
 }
-function me(){$('who').textContent=name?'שלום, '+name:'';$('add').hidden=!(uid&&name);$('out').hidden=!uid;}
+function me(){$('who').innerHTML=name?face(uid)+' '+esc(name):'';$('add').hidden=!(uid&&name);$('out').hidden=!uid;}
 $('tiles').onclick=e=>{const t=e.target.closest('[data-c]');if(t){cat=t.dataset.c;render()}};
 $('add').onclick=()=>edit();
-$('person').onclick=()=>{if(!uid)login()};
+$('person').onclick=()=>{if(!uid)return login();profile()};
+function profile(){
+ dlg.onchange=null;
+ const ids=admin()?Object.keys(cooks):[uid];
+ dlg.innerHTML=`<h2>תמונות משתמשים</h2>${ids.map(i=>`<label>${face(i)} ${esc(cooks[i])}</label><input type="file" accept="image/*" data-u="${esc(i)}">`).join('')}<div class="row"><button id="pc">סגירה</button></div><p id="err" role="status"></p>`;
+ $('pc').onclick=()=>dlg.close();
+ dlg.onchange=async e=>{const i=e.target.dataset.u,f=e.target.files?.[0];if(!i||!f)return;$('err').textContent='מעלה…';
+  try{const url=(await assets.upload(await shrink(f,200))).id;await db.avatar(i,url);faces[i]=url;render();me();profile()}catch{$('err').textContent='ההעלאה נכשלה. ודאו שהרצתם את avatars.sql.'}};
+ if(!dlg.open)dlg.showModal();
+}
 $('q').oninput=render;
 $('cats').onclick=e=>{if(e.target.tagName==='BUTTON'){cat=e.target.textContent;render()}};
 $('grid').onclick=e=>{const c=e.target.closest('.card');if(c){mult=1;show(all().find(r=>r.key===c.dataset.k))}};
@@ -203,9 +214,9 @@ const fail=()=>{$('msg').textContent='לא הצלחנו לטעון את המתכ
  }
  let first=true;
  db.collection('cooks').onSnapshot(s=>{
-  s.docs.forEach(d=>{const o=d.id;cooks[o]=d.data().name;
+  s.docs.forEach(d=>{const o=d.id;cooks[o]=d.data().name;faces[o]=d.data().avatar;
    subs[o]||=db.collection(`cooks/${o}/recipes`).onSnapshot(q=>{byCook[o]=q.docs.map(x=>({...x.data(),id:x.id,owner:o,key:o+'_'+x.id}));render()},fail)});
-  render();
+  render();if(uid&&!first)me();
   if(first&&!s.metadata?.fromCache){first=false;name=cooks[uid]||'';me();}
  },fail);
 })();
