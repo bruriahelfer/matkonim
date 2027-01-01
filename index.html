@@ -63,6 +63,7 @@ button[aria-pressed=true]:not(#f){background:var(--ink);color:var(--bg)}#cats bu
 .badge{display:inline-block;font:700 12px/1.6 Assistant,Arial,sans-serif;border-radius:10px;padding:0 8px;vertical-align:middle;color:#fff;background:#2f6b45}.badge.k1{background:#2663a6}.badge.k2{background:#9b2c2c}.badge.k3{background:linear-gradient(270deg,#2f6b45 50%,#2663a6 50%)}
 .kc{display:flex;flex-wrap:wrap;gap:6px 14px}.kc label{font-weight:400;margin:0}.kc input{width:auto}
 #news #read{margin-inline-start:auto;width:34px;height:34px;padding:0;border-radius:50%}
+dialog.full{width:100%;max-width:100%;height:100%;height:100dvh;max-height:100%;max-height:100dvh;margin:0;border-radius:0;padding:max(18px,env(safe-area-inset-top)) max(16px,calc(50% - 360px)) 24px}
 </style>
 </head>
 <body>
@@ -127,7 +128,7 @@ const scaled=r=>lines(r).map(x=>{const s=scale(x,mult);return ltr(s.same&&!x.tri
 const wa=t=>'https://wa.me/?text='+encodeURIComponent(t);
 const awake=async()=>{try{if(!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null}}catch{}};
 const sleep=()=>{lock?.release();lock=null};
-dlg.addEventListener('close',sleep);
+dlg.addEventListener('close',()=>{sleep();dlg.classList.remove('full')});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dlg.open&&$('wa'))awake()});
 const items=()=>mem('shop'),count=()=>$('shop').dataset.n=items().length||'';
 function pick(r){
@@ -154,6 +155,7 @@ $('shop').onclick=shopping;count();
 $('news').onclick=e=>{const k=e.target.dataset.new;if(k){mult=1;show(all().find(r=>r.key===k));mem('read',[...mem('read'),k]);render()}else if(e.target.id==='read'){mem('seen',Date.now());render()}};
 $('kinds').onclick=e=>{const k=e.target.dataset.kf;if(k){kf=kf===k?'':k;render()}};
 function show(r){
+ const fresh=!dlg.open;if(fresh)mem('c'+r.key,[]);
  const done=mem('c'+r.key),fav=favs.includes(r.key);
  dlg.innerHTML=`<div class="xw"><button id="x" aria-label="סגירה">✕</button><a id="wa" target="_blank" rel="noopener" aria-label="שיתוף בוואטסאפ" href="${wa([r.title,'',...(r.ings.trim()?['מצרכים:',...scaled(r),'']:[]),...(r.steps.trim()?['אופן ההכנה:',r.steps]:[]),r.tips?'\nטיפים:\n'+r.tips:''].join('\n'))}"><img alt="" width="26" height="26" src="https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/whatsapp.svg"></a>${uid?`<button id="f" aria-pressed="${fav}" aria-label="${fav?'הסרה מהנבחרים':'הוספה לנבחרים'}"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="${fav?'currentColor':'none'}"><path d="M12 20S3 14.5 3 8.5C3 5.5 5.2 4 7.5 4c2 0 3.5 1.2 4.5 2.7C13 5.2 14.5 4 16.5 4 18.8 4 21 5.5 21 8.5 21 14.5 12 20 12 20Z"/></svg></button>`:''}</div>${cover(r)}<h2>${face(r.owner)} ${esc(r.title)} ${badge(r)}</h2><div class="mute">הועלה ב-${date(r.created)} על ידי ${esc(cooks[r.owner])}${r.source?`<br>מקור: ${esc(r.source)}`:''}${r.time?`<br>זמן הכנה: ${esc(r.time)}`:''}<br>${esc(r.cats?.join(', '))}</div>
  ${r.ings.trim()?`<h3>מצרכים</h3><div class="row" style="margin:0">${[.5,1,1.5,2].map(m=>`<button data-m="${m}" aria-pressed="${m===mult}">×${m===.5?'½':ltr(fmt(m))}</button>`).join('')}</div>${mult!==1?'<p class="mute">כדאי לבדוק את הכמויות. זמני אפייה וגודל תבנית לא משתנים אוטומטית.</p>':''}<div class="ing">${scaled(r).map((x,i)=>x.trim().endsWith(':')?`<h4>${esc(x)}</h4>`:`<label><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div>
@@ -164,12 +166,13 @@ function show(r){
  $('x').onclick=()=>dlg.close();
  dlg.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mult=+b.dataset.m;show(r)});
  if($('buy'))$('buy').onclick=()=>pick(r);
- awake();
+ awake();dlg.classList.add('full');
  if($('clr'))$('clr').onclick=()=>{mem('c'+r.key,[]);show(r)};
  if($('f'))$('f').onclick=async()=>{const n=fav?favs.filter(k=>k!==r.key):[...favs,r.key];try{await db.doc(`data/users/${uid}/favs`).set({list:n});favs=n;render();show(r)}catch{$('err').textContent='השמירה נכשלה, נסו שוב.'}};
  if($('ed'))$('ed').onclick=()=>edit(r);
  if($('del'))$('del').onclick=async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='לחצו שוב למחיקה סופית';return}try{await db.doc(`cooks/${r.owner}/recipes/${r.id}`).delete();dlg.close()}catch{$('err').textContent='המחיקה נכשלה, נסו שוב.'}};
- if(!dlg.open)dlg.showModal();
+if(!dlg.open)dlg.showModal();
+ if(fresh)dlg.scrollTop=0;
 }
 function shrink(file,max=1200){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.82)};i.onerror=no;i.src=URL.createObjectURL(file)})}
 function edit(r={}){
