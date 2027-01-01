@@ -69,12 +69,13 @@ dialog.full{width:100%;max-width:100%;height:100%;height:100dvh;max-height:100%;
 .search{display:flex;gap:6px;align-items:center}.search #q{flex:1;min-width:0}#kinds{display:flex;gap:4px}#kinds button{padding:6px 10px;border-radius:8px;font-size:15px}
 #cats{gap:8px;padding:8px}#cats button{border:1px solid var(--line);border-radius:8px;padding:6px 14px;background:var(--bg)}
 #cats button[aria-pressed=true]{background:var(--pom);color:var(--on);border-color:var(--pom)}
-</style>
+.bar #gear{background:#fff;color:#33302d}.ord{display:flex;gap:6px;align-items:center;margin:4px 0}.ord span{flex:1}
+</style><style id="pf"></style>
 </head>
 <body>
 <header>
 <div class="hero"><h1>ספר המתכונים שלנו</h1></div>
-<div class="bar"><button id="person" aria-label="התחברות" title="התחברות"><span id="who"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 21c1-5 15-5 16 0"/></svg></span></button><button class="main" id="add" aria-label="הוספת מתכון" title="הוספת מתכון" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="shop" aria-label="רשימת קניות" title="רשימת קניות"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01"/></svg></button><button id="out" onclick="logout()" aria-label="יציאה" title="יציאה" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button></div>
+<div class="bar"><button id="person" aria-label="התחברות" title="התחברות"><span id="who"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 21c1-5 15-5 16 0"/></svg></span></button><button class="main" id="add" aria-label="הוספת מתכון" title="הוספת מתכון" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="shop" aria-label="רשימת קניות" title="רשימת קניות"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01"/></svg></button><button id="gear" aria-label="הגדרות" title="הגדרות" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></button><button id="out" onclick="logout()" aria-label="יציאה" title="יציאה" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button></div>
 <div class="search"><input id="q" type="search" placeholder="חיפוש לפי שם או מצרך" aria-label="חיפוש"><div id="kinds"></div></div>
 
 </header>
@@ -98,13 +99,13 @@ const date=t=>new Date(t).toLocaleDateString('he-IL');
 function render(){
  const hasFav=all().some(r=>favs.includes(r.key));if(!hasFav&&cat==='נבחרים')cat='הכל';
  const sx=$('cats').scrollLeft;
- $('cats').innerHTML=['הכל',...(hasFav?['נבחרים']:[]),...C].map(c=>`<button aria-pressed="${c===cat}">${c}</button>`).join('');
+ $('cats').innerHTML=['הכל',...(hasFav?['נבחרים']:[]),...order].map(c=>`<button aria-pressed="${c===cat}">${c}</button>`).join('');
  $('cats').scrollLeft=sx;
  const q=$('q').value.trim();
  const list=all().filter(r=>(cat==='הכל'||(cat==='נבחרים'?favs.includes(r.key):r.cats?.includes(cat)))&&(!kf||(r.kind||'').includes(kf))&&(r.title+' '+r.ings).includes(q));
  $('kinds').innerHTML=['חלבי','פרווה','בשרי'].map(k=>`<button data-kf="${k}" aria-pressed="${k===kf}">${k}</button>`).join('');
  $('grid').innerHTML=list.map(r=>`<button class="card" data-k="${esc(r.key)}">${cover(r)}<div class="t"><h3>${face(r.owner)} ${favs.includes(r.key)?'♥ ':''}${esc(r.title)} ${badge(r)}</h3><small>${esc(cooks[r.owner])}, ${date(r.created)}</small></div></button>`).join('');
- $('tiles').innerHTML=cat==='הכל'&&!q&&!kf?C.map(c=>`<button data-c="${c}"><img alt="" src="${pic(c)}"><b>${c}</b></button>`).join(''):'';
+ $('tiles').innerHTML=cat==='הכל'&&!q&&!kf?order.map(c=>`<button data-c="${c}"><img alt="" src="${pic(c)}"><b>${c}</b></button>`).join(''):'';
  let seen=mem('seen');if(typeof seen!=='number'){seen=Date.now();mem('seen',seen)}
  const nw=all().filter(r=>r.created>seen&&r.owner!==uid&&!mem('read').includes(r.key));
  $('news').innerHTML=nw.length?`<div class="tip"><b>${nw.length===1?'מתכון חדש עלה':nw.length+' מתכונים חדשים עלו'}</b>${nw.map(r=>`<button data-new="${esc(r.key)}">${esc(r.title)} (${esc(cooks[r.owner])})</button>`).join('')}<button id="read" aria-label="סגירת ההודעה" title="סגירה">✕</button></div>`:'';
@@ -131,7 +132,7 @@ function scale(x,m){
  const v=q*m;return {t:fmt(v)+(v>1?unit(rest):single(rest))};
 }
 const badge=r=>(r.kind||'').split('/').filter(k=>K.includes(k)).map(k=>`<span class="badge k${K.indexOf(k)}">${k}</span>`).join(' ');
-const admin=()=>name==='ברוריה';
+const admin=()=>adm[uid]??name==='ברוריה';
 const single=r=>r.replace(/^(\s*)([א-ת]+)/,(a,sp,w)=>sp+(Object.keys(U).find(k=>U[k]===w)||w));
 const ltr=t=>t.replace(/\d+(?:\s+\d\/\d|\s?[¼½¾⅓⅔])/g,'\u2066$&\u2069');
 const lines=r=>r.ings.split('\n').filter(x=>x.trim());
@@ -209,8 +210,8 @@ function edit(r={}){
  };
  if(!dlg.open)dlg.showModal();
 }
-function me(){if(name){$('who').innerHTML=face(uid);$('person').title=name}$('add').hidden=!(uid&&name);$('out').hidden=!uid;}
-$('tiles').onclick=e=>{const t=e.target.closest('[data-c]');if(t){cat=t.dataset.c;render()}};
+function me(){if(name){$('who').innerHTML=face(uid);$('person').title=name}$('gear').hidden=!uid;$('add').hidden=!(uid&&name);$('out').hidden=!uid;}
+$('tiles').onclick=e=>{const t=e.target.closest('[data-c]');if(t){cat=t.dataset.c;used(cat);render()}};
 $('add').onclick=()=>edit();
 $('person').onclick=()=>{if(!uid)return login();profile()};
 function crop(i,file){
@@ -232,16 +233,40 @@ function crop(i,file){
  };
  img.src=url;
 }
+const FONTS={'Assistant':'רגיל','Rubik':'עגול','Heebo':'נקי','Frank Ruhl Libre':'קלאסי','Varela Round':'רך','Amatic SC':'כתב יד'};
+let prefs={},order=[...C],adm={};
+const sortCats=()=>{const u=prefs.use||{};order=prefs.mode==='use'?[...C].sort((a,b)=>(u[b]||0)-(u[a]||0)):prefs.mode==='manual'&&prefs.order?[...prefs.order]:[...C]};
+function apply(){
+ const R=document.documentElement;prefs.theme?R.dataset.theme=prefs.theme:delete R.dataset.theme;
+ const f=FONTS[prefs.font]?prefs.font:'Assistant';
+ $('pf').textContent=`body,body *:not(svg){font-family:'${f}',Arial,sans-serif!important}body{font-size:${+prefs.size||17}px;font-weight:${prefs.bold?600:400}}`;
+ sortCats();
+}
+const savePrefs=()=>window.savePrefs(prefs).catch(()=>{if($('err'))$('err').textContent='ההגדרות לא נשמרו, נסו שוב.'});
+let useTimer;
+const used=c=>{if(!uid||!C.includes(c))return;prefs.use={...prefs.use,[c]:(prefs.use?.[c]||0)+1};clearTimeout(useTimer);useTimer=setTimeout(savePrefs,1500)};
 function profile(){
  dlg.onchange=null;
- const ids=[uid];
- dlg.innerHTML=`<h2>התמונה שלי</h2>${ids.map(i=>`<label>${face(i)} ${esc(cooks[i])}</label><input type="file" accept="image/*" data-u="${esc(i)}">`).join('')}<div class="row"><button id="pc">סגירה</button></div><p id="err" role="status"></p>`;
+ const sel=(id,l,o,v)=>`<label for="${id}">${l}</label><select id="${id}">${o.map(([k,t])=>`<option value="${k}" ${String(k)===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
+ const list=prefs.order||C,y=dlg.scrollTop;
+ dlg.innerHTML=`<h2>ההגדרות שלי</h2><label for="nm">השם שמוצג</label><input id="nm" maxlength="30" value="${esc(name)}"><div class="row"><button id="sn">שמירת השם</button></div><p class="mute">הכניסה לאפליקציה נשארת עם השם המקורי.</p>
+ <label for="pp">${face(uid)} תמונת פרופיל</label><input id="pp" type="file" accept="image/*">
+ ${sel('font','גופן',Object.entries(FONTS),prefs.font||'Assistant')}${sel('size','גודל כתב',[[17,'רגיל'],[19,'גדול'],[22,'גדול מאוד']],prefs.size||17)}${sel('bold','סגנון כתב',[['','רגיל'],['1','מודגש']],prefs.bold||'')}
+ ${sel('theme','תאורה',[['','לפי המכשיר'],['light','מצב יום'],['dark','מצב לילה']],prefs.theme||'')}
+ ${sel('mode','סדר הקטגוריות',[['','רגיל'],['use','לפי השימוש שלי'],['manual','סידור ידני']],prefs.mode||'')}
+ ${prefs.mode==='manual'?list.map((c,i)=>`<div class="ord"><span>${c}</span><button data-up="${i}" aria-label="להקדים את ${c}">▲</button><button data-dn="${i}" aria-label="לאחר את ${c}">▼</button></div>`).join(''):''}
+ <div class="row"><button class="main" id="pc">סגירה</button></div><p id="err" role="status"></p>`;
+ dlg.scrollTop=y;
+ const changed=()=>{apply();render();savePrefs();profile()};
  $('pc').onclick=()=>dlg.close();
- dlg.onchange=e=>{const i=e.target.dataset.u,f=e.target.files?.[0];if(i&&f)crop(i,f)};
+ $('sn').onclick=async()=>{const n=$('nm').value.trim();if(!n)return;try{await db.rename(uid,n);name=cooks[uid]=n;render();me();profile()}catch{$('err').textContent='שינוי השם נכשל. ייתכן שהשם תפוס.'}};
+ dlg.onchange=e=>{const t=e.target;if(t.id==='pp'){if(t.files[0])crop(uid,t.files[0])}else if(t.tagName==='SELECT'){prefs[t.id]=t.value;if(t.id==='mode'&&t.value==='manual')prefs.order||=[...C];changed()}};
+ dlg.querySelectorAll('[data-up],[data-dn]').forEach(b=>b.onclick=()=>{const i=+(b.dataset.up??b.dataset.dn),j=i+(b.dataset.up!==undefined?-1:1),o=[...list];if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];prefs.order=o;changed()});
  if(!dlg.open)dlg.showModal();
 }
+$('gear').onclick=profile;
 $('q').oninput=render;
-$('cats').onclick=e=>{if(e.target.tagName==='BUTTON'){cat=e.target.textContent;render();if($('cats').getBoundingClientRect().top<=8)scrollTo(0,$('cats').previousElementSibling.offsetHeight)}};
+$('cats').onclick=e=>{if(e.target.tagName==='BUTTON'){cat=e.target.textContent;used(cat);render();if($('cats').getBoundingClientRect().top<=8)scrollTo(0,$('cats').previousElementSibling.offsetHeight)}};
 $('grid').onclick=e=>{const c=e.target.closest('.card');if(c){mult=1;show(all().find(r=>r.key===c.dataset.k))}};
 const fail=()=>{$('msg').textContent='לא הצלחנו לטעון את המתכונים. בדקו שאתם מחוברים ורעננו את הדף.'};
 (async()=>{
@@ -249,13 +274,13 @@ const fail=()=>{$('msg').textContent='לא הצלחנו לטעון את המתכ
  const cl=window.claude;if(!cl)return fail();
  db=await cl.use('db');const user=await cl.use('user');assets=await cl.use('assets');
  if(!db){$('who').textContent='';return fail()}
- uid=user?await user.id():null;owner=user?await user.isOwner():false;
+ uid=user?await user.id():null;prefs=uid&&user.prefs?await user.prefs():{};apply();owner=user?await user.isOwner():false;
  if(uid){
   db.collection(`data/users/${uid}`).onSnapshot(s=>{favs=s.docs.find(d=>d.id==='favs')?.data().list||[];render()},()=>{});
  }
  let first=true;
  db.collection('cooks').onSnapshot(s=>{
-  s.docs.forEach(d=>{const o=d.id;cooks[o]=d.data().name;faces[o]=d.data().avatar;
+  s.docs.forEach(d=>{const o=d.id;cooks[o]=d.data().name;faces[o]=d.data().avatar;adm[o]=d.data().admin;
    subs[o]||=db.collection(`cooks/${o}/recipes`).onSnapshot(q=>{byCook[o]=q.docs.map(x=>({...x.data(),id:x.id,owner:o,key:o+'_'+x.id}));render()},fail)});
   render();if(uid&&!first)me();
   if(first&&!s.metadata?.fromCache){first=false;name=cooks[uid]||'';me();}

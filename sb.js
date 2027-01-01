@@ -6,12 +6,13 @@ const snap=(id,d)=>({id,data:()=>d});
 const changed=()=>{clearTimeout(timer);timer=setTimeout(()=>subs.forEach(f=>f()),500)};
 async function read(p){
   if(p[0]==='data')return must(await sb.from('favs').select().eq('owner',p[2])).map(x=>snap('favs',{list:x.list}));
-  if(p.length===1)return must(await sb.from('profiles').select()).map(x=>snap(x.id,{name:x.name,avatar:x.avatar}));
+  if(p.length===1)return must(await sb.from('profiles').select()).map(x=>snap(x.id,{name:x.name,avatar:x.avatar,admin:x.admin}));
   let all=[];
   for(let from=0;;from+=1000){const d=must(await sb.from('recipes').select().eq('owner',p[1]).range(from,from+999));all=all.concat(d);if(d.length<1000)break}
   return all.map(x=>snap(x.id,x.data));
 }
 const db={
+  async rename(id,name){const d=must(await sb.from('profiles').update({name}).eq('id',id).select());if(!d.length)throw Error('denied');changed()},
   async avatar(id,url){const d=must(await sb.from('profiles').update({avatar:url}).eq('id',id).select());if(!d.length)throw Error('denied');changed()},
   async move(id,from,to){must(await sb.from('recipes').update({owner:to}).eq('owner',from).eq('id',id));changed()},
   collection:path=>({onSnapshot(next,fail){const f=()=>read(path.split('/')).then(docs=>next({docs,metadata:{fromCache:false}}),e=>fail&&fail(e));subs.add(f);f()}}),
@@ -37,11 +38,12 @@ window.login=()=>{
   };
   d.showModal();
 };
+window.savePrefs=async prefs=>{const r=await sb.auth.updateUser({data:{prefs}});if(r.error)throw r.error};
 window.logout=async()=>{await sb.auth.signOut();location.reload()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)changed()});
 window.claude={async use(n){
   const s=(await sb.auth.getSession()).data.session;
   uid=s?s.user.id:null;
-  return n==='db'?db:n==='assets'?assets:{id:async()=>uid,isOwner:async()=>true};
+  return n==='db'?db:n==='assets'?assets:{id:async()=>uid,prefs:async()=>(await sb.auth.getUser()).data.user?.user_metadata?.prefs||{},isOwner:async()=>true};
 }};
 })();
