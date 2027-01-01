@@ -64,6 +64,8 @@ button[aria-pressed=true]:not(#f){background:var(--ink);color:var(--bg)}#cats bu
 .kc{display:flex;flex-wrap:wrap;gap:6px 14px}.kc label{font-weight:400;margin:0}.kc input{width:auto}
 #news #read{margin-inline-start:auto;width:34px;height:34px;padding:0;border-radius:50%}
 dialog.full{width:100%;max-width:100%;height:100%;height:100dvh;max-height:100%;max-height:100dvh;margin:0;border-radius:0;padding:max(18px,env(safe-area-inset-top)) max(16px,calc(50% - 360px)) 24px}
+#cats{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;max-width:968px;margin:0 auto;width:calc(100% - 32px);padding:6px 10px;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 3px 10px #0002}
+#cats button{flex:0 0 auto;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -71,8 +73,9 @@ dialog.full{width:100%;max-width:100%;height:100%;height:100dvh;max-height:100%;
 <div class="hero"><h1>ספר המתכונים שלנו</h1></div>
 <div class="bar"><button id="person" aria-label="התחברות" title="התחברות"><span id="who"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 21c1-5 15-5 16 0"/></svg></span></button><button class="main" id="add" aria-label="הוספת מתכון" title="הוספת מתכון" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="shop" aria-label="רשימת קניות" title="רשימת קניות"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01"/></svg></button><button id="out" onclick="logout()" aria-label="יציאה" title="יציאה" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button></div>
 <input id="q" type="search" placeholder="חיפוש לפי שם או מצרך" aria-label="חיפוש">
-<nav id="cats"></nav><div id="kinds" class="row" style="margin:0"></div>
+<div id="kinds" class="row" style="margin:0"></div>
 </header>
+<nav id="cats" aria-label="קטגוריות"></nav>
 <main><div id="news"></div><div id="tiles"></div><div id="grid"></div><p id="msg" class="mute">טוען מתכונים…</p></main>
 <dialog id="dlg"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -88,7 +91,9 @@ const pic=c=>`img/c${C.indexOf(c)<0?9:C.indexOf(c)}.jpg`;
 const cover=r=>`<img class="cover" alt="" src="${r.img?.startsWith('https://')?esc(r.img):pic(r.cats?.[0])}">`;
 const date=t=>new Date(t).toLocaleDateString('he-IL');
 function render(){
- $('cats').innerHTML=['הכל','נבחרים',...(cat==='הכל'?[]:C)].map(c=>`<button aria-pressed="${c===cat}">${c}</button>`).join('');
+ const sx=$('cats').scrollLeft;
+ $('cats').innerHTML=['הכל','נבחרים',...C].map(c=>`<button aria-pressed="${c===cat}">${c}</button>`).join('');
+ $('cats').scrollLeft=sx;
  const q=$('q').value.trim();
  const list=all().filter(r=>(cat==='הכל'||(cat==='נבחרים'?favs.includes(r.key):r.cats?.includes(cat)))&&(!kf||(r.kind||'').includes(kf))&&(r.title+' '+r.ings).includes(q));
  $('kinds').innerHTML=K.map(k=>`<button data-kf="${k}" aria-pressed="${k===kf}">${k}</button>`).join('');
@@ -230,7 +235,7 @@ function profile(){
  if(!dlg.open)dlg.showModal();
 }
 $('q').oninput=render;
-$('cats').onclick=e=>{if(e.target.tagName==='BUTTON'){cat=e.target.textContent;render()}};
+$('cats').onclick=e=>{if(e.target.tagName==='BUTTON'){cat=e.target.textContent;render();if($('cats').getBoundingClientRect().top<=8)scrollTo(0,$('cats').previousElementSibling.offsetHeight)}};
 $('grid').onclick=e=>{const c=e.target.closest('.card');if(c){mult=1;show(all().find(r=>r.key===c.dataset.k))}};
 const fail=()=>{$('msg').textContent='לא הצלחנו לטעון את המתכונים. בדקו שאתם מחוברים ורעננו את הדף.'};
 (async()=>{
