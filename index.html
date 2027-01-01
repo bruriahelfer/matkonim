@@ -96,8 +96,9 @@ document.addEventListener('error',e=>{const t=e.target;if(t.classList?.contains(
 const cover=r=>`<img class="cover" alt="" src="${r.img?.startsWith('https://')?esc(r.img):POT}">`;
 const date=t=>new Date(t).toLocaleDateString('he-IL');
 function render(){
+ const hasFav=all().some(r=>favs.includes(r.key));if(!hasFav&&cat==='נבחרים')cat='הכל';
  const sx=$('cats').scrollLeft;
- $('cats').innerHTML=['הכל','נבחרים',...C].map(c=>`<button aria-pressed="${c===cat}">${c}</button>`).join('');
+ $('cats').innerHTML=['הכל',...(hasFav?['נבחרים']:[]),...C].map(c=>`<button aria-pressed="${c===cat}">${c}</button>`).join('');
  $('cats').scrollLeft=sx;
  const q=$('q').value.trim();
  const list=all().filter(r=>(cat==='הכל'||(cat==='נבחרים'?favs.includes(r.key):r.cats?.includes(cat)))&&(!kf||(r.kind||'').includes(kf))&&(r.title+' '+r.ings).includes(q));
