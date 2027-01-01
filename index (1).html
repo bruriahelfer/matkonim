@@ -102,13 +102,15 @@ const POT="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%2
 document.addEventListener('error',e=>{const t=e.target;if(t.classList?.contains('cover')&&t.getAttribute('src')!==POT)t.src=POT},true);
 const cover=r=>`<img class="cover" alt="" src="${r.img?.startsWith('https://')?esc(r.img):POT}">`;
 const date=t=>new Date(t).toLocaleDateString('he-IL');
+const recent=()=>mem('recent'+(uid||''));
 function render(){
  const hasFav=all().some(r=>favs.includes(r.key));if(!hasFav&&cat==='נבחרים')cat='הכל';
  const sx=$('cats').scrollLeft;
- $('cats').innerHTML=['הכל',...(hasFav?['נבחרים']:[]),...order].map(c=>`<button aria-pressed="${c===cat}">${c}</button>`).join('');
+ $('cats').innerHTML=['הכל',...(recent().length?['אחרונים']:[]),...(hasFav?['נבחרים']:[]),...order].map(c=>`<button aria-pressed="${c===cat}">${c}</button>`).join('');
  $('cats').scrollLeft=sx;
  const q=$('q').value.trim();
- const list=all().filter(r=>(cat==='הכל'||(cat==='נבחרים'?favs.includes(r.key):r.cats?.includes(cat)))&&(!kf||(r.kind||'').includes(kf))&&(r.title+' '+r.ings).includes(q));
+ const list=all().filter(r=>(cat==='הכל'||(cat==='אחרונים'?recent().includes(r.key):cat==='נבחרים'?favs.includes(r.key):r.cats?.includes(cat)))&&(!kf||(r.kind||'').includes(kf))&&(r.title+' '+r.ings).includes(q));
+ if(cat==='אחרונים'){const o=recent();list.sort((a,b)=>o.indexOf(a.key)-o.indexOf(b.key))}
  $('kinds').innerHTML=['חלבי','פרווה','בשרי'].map(k=>`<button data-kf="${k}" aria-pressed="${k===kf}">${k}</button>`).join('');
  $('grid').innerHTML=list.map(r=>`<button class="card" data-k="${esc(r.key)}">${cover(r)}<div class="t"><h3>${face(r.owner)} ${favs.includes(r.key)?'♥ ':''}${esc(r.title)} ${badge(r)}</h3><small>${esc(cooks[r.owner])}, ${date(r.created)}</small></div></button>`).join('');
  $('tiles').innerHTML=cat==='הכל'&&!q&&!kf?order.map(c=>`<button data-c="${c}"><img alt="" src="${pic(c)}"><b>${c}</b></button>`).join(''):'';
@@ -173,7 +175,7 @@ $('shop').onclick=shopping;count();
 $('news').onclick=e=>{const k=e.target.dataset.new;if(k){mult=1;show(all().find(r=>r.key===k));mem('read',[...mem('read'),k]);render()}else if(e.target.id==='read'){mem('seen',Date.now());render()}};
 $('kinds').onclick=e=>{const k=e.target.dataset.kf;if(k){kf=kf===k?'':k;render()}};
 function show(r){
- const fresh=!dlg.open;if(fresh)mem('c'+r.key,[]);
+ const fresh=!dlg.open;if(fresh){mem('c'+r.key,[]);mem('recent'+(uid||''),[r.key,...recent().filter(k=>k!==r.key)].slice(0,12));render()}
  const done=mem('c'+r.key),fav=favs.includes(r.key);
  dlg.innerHTML=`<div class="xw"><button id="x" aria-label="סגירה">✕</button><a id="wa" target="_blank" rel="noopener" aria-label="שיתוף בוואטסאפ" href="${wa([r.title,'',...(r.ings.trim()?['מצרכים:',...scaled(r),'']:[]),...(r.steps.trim()?['אופן ההכנה:',r.steps]:[]),r.tips?'\nטיפים:\n'+r.tips:''].join('\n'))}"><img alt="" width="26" height="26" src="https://cdn.jsdelivr.net/npm/simple-icons@13.21.0/icons/whatsapp.svg"></a>${uid?`<button id="f" aria-pressed="${fav}" aria-label="${fav?'הסרה מהנבחרים':'הוספה לנבחרים'}"><svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="${fav?'currentColor':'none'}"><path d="M12 20S3 14.5 3 8.5C3 5.5 5.2 4 7.5 4c2 0 3.5 1.2 4.5 2.7C13 5.2 14.5 4 16.5 4 18.8 4 21 5.5 21 8.5 21 14.5 12 20 12 20Z"/></svg></button>`:''}</div>${cover(r)}<h2>${face(r.owner)} ${esc(r.title)} ${badge(r)}</h2><div class="mute">הועלה ב-${date(r.created)} על ידי ${esc(cooks[r.owner])}${r.source?`<br>מקור: ${esc(r.source)}`:''}${r.time?`<br>זמן הכנה: ${esc(r.time)}`:''}<br>${esc(r.cats?.join(', '))}</div>
  ${r.ings.trim()?`<h3>מצרכים</h3><div class="row" style="margin:0">${[.5,1,1.5,2].map(m=>`<button data-m="${m}" aria-pressed="${m===mult}">×${m===.5?'½':ltr(fmt(m))}</button>`).join('')}</div>${mult!==1?'<p class="mute">כדאי לבדוק את הכמויות. זמני אפייה וגודל תבנית לא משתנים אוטומטית.</p>':''}<div class="ing">${scaled(r).map((x,i)=>x.trim().endsWith(':')?`<h4>${esc(x)}</h4>`:`<label><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}><span>${esc(x)}</span></label>`).join('')}</div>
