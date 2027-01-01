@@ -66,14 +66,17 @@ button[aria-pressed=true]:not(#f){background:var(--ink);color:var(--bg)}#cats bu
 dialog.full{width:100%;max-width:100%;height:100%;height:100dvh;max-height:100%;max-height:100dvh;margin:0;border-radius:0;padding:max(18px,env(safe-area-inset-top)) max(16px,calc(50% - 360px)) 24px}
 #cats{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;max-width:968px;margin:0 auto;width:calc(100% - 32px);padding:6px 10px;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 3px 10px #0002}
 #cats button{flex:0 0 auto;white-space:nowrap}
+.search{display:flex;gap:6px;align-items:center}.search #q{flex:1;min-width:0}#kinds{display:flex;gap:4px}#kinds button{padding:6px 10px;border-radius:8px;font-size:15px}
+#cats{gap:8px;padding:8px}#cats button{border:1px solid var(--line);border-radius:8px;padding:6px 14px;background:var(--bg)}
+#cats button[aria-pressed=true]{background:var(--pom);color:var(--on);border-color:var(--pom)}
 </style>
 </head>
 <body>
 <header>
 <div class="hero"><h1>ספר המתכונים שלנו</h1></div>
 <div class="bar"><button id="person" aria-label="התחברות" title="התחברות"><span id="who"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM4 21c1-5 15-5 16 0"/></svg></span></button><button class="main" id="add" aria-label="הוספת מתכון" title="הוספת מתכון" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button id="shop" aria-label="רשימת קניות" title="רשימת קניות"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01"/></svg></button><button id="out" onclick="logout()" aria-label="יציאה" title="יציאה" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button></div>
-<input id="q" type="search" placeholder="חיפוש לפי שם או מצרך" aria-label="חיפוש">
-<div id="kinds" class="row" style="margin:0"></div>
+<div class="search"><input id="q" type="search" placeholder="חיפוש לפי שם או מצרך" aria-label="חיפוש"><div id="kinds"></div></div>
+
 </header>
 <nav id="cats" aria-label="קטגוריות"></nav>
 <main><div id="news"></div><div id="tiles"></div><div id="grid"></div><p id="msg" class="mute">טוען מתכונים…</p></main>
@@ -88,7 +91,9 @@ let db,assets,uid,name='',cat='הכל',favs=[],owner=false,byCook={},cooks={},su
 const face=o=>faces[o]?.startsWith('https://')?`<img class="face" alt="" src="${esc(faces[o])}">`:`<span class="face">${esc((cooks[o]||'?')[0])}</span>`;
 const all=()=>Object.values(byCook).flat().sort((a,b)=>b.created-a.created);
 const pic=c=>`img/c${C.indexOf(c)<0?9:C.indexOf(c)}.jpg`;
-const cover=r=>`<img class="cover" alt="" src="${r.img?.startsWith('https://')?esc(r.img):pic(r.cats?.[0])}">`;
+const POT="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23f6ead9%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23b98a72%22%20stroke-width%3D%228%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M160%20100q-22-22%200-42t0-36M200%20100q-22-22%200-42t0-36M240%20100q-22-22%200-42t0-36%22/%3E%3C/g%3E%3Crect%20x%3D%22106%22%20y%3D%22138%22%20width%3D%22188%22%20height%3D%22110%22%20rx%3D%2226%22%20fill%3D%22%239c4a36%22/%3E%3Cg%20stroke%3D%22%236e3022%22%20stroke-width%3D%2214%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%3E%3Cpath%20d%3D%22M104%20164H76M296%20164h28%22/%3E%3C/g%3E%3Crect%20x%3D%2294%22%20y%3D%22122%22%20width%3D%22212%22%20height%3D%2222%22%20rx%3D%2211%22%20fill%3D%22%237a2e22%22/%3E%3Ccircle%20cx%3D%22200%22%20cy%3D%22114%22%20r%3D%2213%22%20fill%3D%22%236e3022%22/%3E%3C/svg%3E";
+document.addEventListener('error',e=>{const t=e.target;if(t.classList?.contains('cover')&&t.getAttribute('src')!==POT)t.src=POT},true);
+const cover=r=>`<img class="cover" alt="" src="${r.img?.startsWith('https://')?esc(r.img):POT}">`;
 const date=t=>new Date(t).toLocaleDateString('he-IL');
 function render(){
  const sx=$('cats').scrollLeft;
@@ -96,7 +101,7 @@ function render(){
  $('cats').scrollLeft=sx;
  const q=$('q').value.trim();
  const list=all().filter(r=>(cat==='הכל'||(cat==='נבחרים'?favs.includes(r.key):r.cats?.includes(cat)))&&(!kf||(r.kind||'').includes(kf))&&(r.title+' '+r.ings).includes(q));
- $('kinds').innerHTML=K.map(k=>`<button data-kf="${k}" aria-pressed="${k===kf}">${k}</button>`).join('');
+ $('kinds').innerHTML=['חלבי','פרווה','בשרי'].map(k=>`<button data-kf="${k}" aria-pressed="${k===kf}">${k}</button>`).join('');
  $('grid').innerHTML=list.map(r=>`<button class="card" data-k="${esc(r.key)}">${cover(r)}<div class="t"><h3>${face(r.owner)} ${favs.includes(r.key)?'♥ ':''}${esc(r.title)} ${badge(r)}</h3><small>${esc(cooks[r.owner])}, ${date(r.created)}</small></div></button>`).join('');
  $('tiles').innerHTML=cat==='הכל'&&!q&&!kf?C.map(c=>`<button data-c="${c}"><img alt="" src="${pic(c)}"><b>${c}</b></button>`).join(''):'';
  let seen=mem('seen');if(typeof seen!=='number'){seen=Date.now();mem('seen',seen)}
